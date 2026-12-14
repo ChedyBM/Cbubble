@@ -1,0 +1,14 @@
+<Window x:Class="Cbubble.BarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cbubble" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="True" ShowActivated="False" Focusable="False"
+        SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        FontFamily="{StaticResource Face}" FontSize="11" UseLayoutRounding="True">
+    <!-- An almost-transparent ground so the whole strip takes the click, not just the glyphs. -->
+    <Border x:Name="Ground" Background="#01000000" CornerRadius="8" Padding="9,3" Cursor="Hand"
+            MouseLeftButtonUp="OnClick" MouseEnter="OnEnter" MouseLeave="OnLeave"
+            ToolTipService.InitialShowDelay="600">
+        <StackPanel x:Name="Rows" VerticalAlignment="Center"/>
+    </Border>
+</Window>

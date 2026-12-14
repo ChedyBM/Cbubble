@@ -1,0 +1,63 @@
+<Window x:Class="Cbubble.FeedWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cbubble feed" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize"
+        Width="456" Height="580"
+        FontFamily="{StaticResource Face}" FontSize="13" Foreground="{StaticResource Text}"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Border Margin="18" Background="{StaticResource Card}" CornerRadius="28" Padding="18"
+            BorderBrush="{StaticResource Edge}" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.55" Color="Black"/>
+        </Border.Effect>
+        <DockPanel>
+            <Grid DockPanel.Dock="Top" Margin="2,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid Width="44" Height="44">
+                    <Ellipse Fill="{StaticResource Panel}"/>
+                    <Ellipse x:Name="Dot" Width="12" Height="12"/>
+                </Grid>
+                <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="Heading" FontFamily="{StaticResource Display}" FontSize="17" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="Subheading" Foreground="{StaticResource Accent}" FontSize="12.5"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <Button Grid.Column="2" Style="{StaticResource Flat}" Padding="10,6" Click="OnClose"
+                        VerticalAlignment="Center" ToolTip="Close">
+                    <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"/>
+                </Button>
+            </Grid>
+
+            <Border Background="{StaticResource Panel}" CornerRadius="20" Padding="6,8">
+                <Grid>
+                    <TextBlock x:Name="EmptyNote" Text="No activity recorded yet." Margin="12,8"
+                               Foreground="{StaticResource Text3}" Visibility="Collapsed"/>
+                    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="Items">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="10,6,10,8">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Kind}" Foreground="{Binding KindBrush}"
+                                                       FontSize="11.5" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding TimeText}" Foreground="{StaticResource Text3}"
+                                                       FontSize="11" Margin="8,0,0,0" VerticalAlignment="Bottom"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Text}" FontFamily="{Binding Face}" TextWrapping="Wrap"
+                                                   Margin="0,3,0,0" FontSize="12.5" LineHeight="17"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </DockPanel>
+    </Border>
+</Window>

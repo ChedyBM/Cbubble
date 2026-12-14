@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+publish/
+
+# Installer output and logs (may contain local paths / user info)
+*.msi
+*.wixpdb
+*.log
+cbubble.wait
+
+# IDE
+.vs/
+*.user
