@@ -6,11 +6,28 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>Cbubble</AssemblyName>
     <RootNamespace>Cbubble</RootNamespace>
-    <Version>0.1.0</Version>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <Version>0.1.6</Version>
+    <!-- WPF drives DPI through app.manifest (PerMonitorV2); WinForms' DPI-API warning doesn't apply. -->
+    <NoWarn>WFAC010</NoWarn>
   </PropertyGroup>
+
+  <!-- WinForms is on only for the tray icon (NotifyIcon). Drop its implicit global usings so
+       its System.Drawing / System.Windows.Forms types don't clash with WPF (Brush, Application,
+       MouseEventArgs…); the tray code qualifies those types in full. -->
+  <ItemGroup>
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <!-- The same icon embedded, so the tray NotifyIcon loads it crisply at the current DPI. -->
+  <ItemGroup>
+    <EmbeddedResource Include="icon.ico" LogicalName="Cbubble.icon.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- DPAPI unwrap of the Claude Desktop OSCrypt key (AesGcm is already in the runtime). -->

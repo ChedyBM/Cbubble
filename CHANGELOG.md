@@ -1,0 +1,56 @@
+# Changelog
+
+All notable changes to Cbubble are documented here. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.6] - 2026-12-16
+
+### Changed
+- Refresh the usage figures about once a minute while a Claude Code session is still
+  running, instead of only when a turn ends — a long session now updates as it goes
+  (still at most one call per minute, usage service still limited to once every 5 min).
+
+## [0.1.5] - 2026-12-16
+
+### Added
+- Show the taskbar percentage in green while a Claude Code session is working.
+
+### Changed
+- Keep the gauge on the taskbar when the Claude Desktop window is minimised; it now
+  leaves only when Claude is closed or sent to the tray.
+
+## [0.1.4] - 2026-12-16
+
+### Changed
+- Smaller gauge, tucked closer to the system tray (less empty space).
+
+## [0.1.3] - 2026-12-16
+
+### Added
+- Pick which limit the gauge shows from the card (5-hour, weekly all-models, or a
+  model's weekly limit); the choice is remembered across runs.
+
+### Changed
+- Replace the two-row taskbar strip with a round gauge: one limit, a single percentage
+  in the middle, a colour-changing ring (green → amber → red).
+
+## [0.1.2] - 2026-12-16
+
+### Added
+- Application and tray icon (coral sunburst).
+- Per-user MSI installer (WiX): Start-menu entry, start with Windows, no admin.
+
+### Changed
+- Show the widget while a Claude Desktop window is open **or** a Claude Code terminal
+  session is running; ignore leftover background processes.
+
+### Fixed
+- Close the card on a second click of the widget.
+
+## [0.1.0] - 2026-12-16
+
+### Added
+- First version: Claude Code usage in the Windows taskbar — a strip with the 5-hour and
+  weekly limits, a card (every limit, today's tokens, sessions, agents) and a live
+  per-agent feed. Read-only; works while the Claude Desktop app is running.

@@ -74,4 +74,36 @@ internal static class Native
             CloseHandle(handle);
         }
     }
+
+    private delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowTextLength(IntPtr hwnd);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+
+    /// <summary>
+    /// Does one of the given processes own a real top-level window — titled, and not hidden?
+    /// That tells "the Claude Desktop window exists" (open on screen OR merely minimized, which
+    /// still counts) from "only its background helper processes are alive", which own no such
+    /// window. A window closed to the tray is hidden (not visible) and does not count.
+    /// </summary>
+    public static bool AnyOpenWindow(ISet<int> pids)
+    {
+        if (pids.Count == 0) return false;
+        var open = false;
+        EnumWindows((hwnd, _) =>
+        {
+            // A minimized window keeps WS_VISIBLE, so it passes IsWindowVisible and still counts.
+            if (!IsWindowVisible(hwnd) || GetWindowTextLength(hwnd) == 0) return true;
+            GetWindowThreadProcessId(hwnd, out var pid);
+            if (pids.Contains((int)pid)) { open = true; return false; }
+            return true;
+        }, IntPtr.Zero);
+        return open;
+    }
 }
