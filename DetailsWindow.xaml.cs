@@ -49,10 +49,14 @@ public partial class DetailsWindow : Window
         }
     }
 
+    /// <summary>When the card was last hidden — lets the strip tell a toggle-close from a reopen.</summary>
+    public DateTime HiddenAt { get; private set; }
+
     public void Dismiss()
     {
         _feed?.Hide();
         Hide();
+        HiddenAt = DateTime.Now;
     }
 
     private void DismissIfInactive()
@@ -80,6 +84,43 @@ public partial class DetailsWindow : Window
         Sub.Text = snap.Plan.Length > 0 ? $"{snap.Plan} plan · {updated}" : $"Usage · {updated}";
         UsageNote.Text = snap.Error ?? (snap.Limits.Count == 0 ? "Loading usage…" : "");
         UsageNote.Visibility = UsageNote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        BuildGaugeSelect(snap);
+    }
+
+    /// <summary>Pills to pick which limit the taskbar gauge shows; the active one is highlighted.</summary>
+    private void BuildGaugeSelect(UsageSnapshot snap)
+    {
+        GaugeSelect.Children.Clear();
+        foreach (var lim in snap.Limits)
+        {
+            var active = lim.Key == App.GaugeKey;
+            var btn = new Button
+            {
+                Style = (Style)FindResource("Flat"),
+                Background = active ? Ui.Selected : Ui.Chip,
+                Padding = new Thickness(11, 5, 11, 5),
+                Margin = new Thickness(0, 0, 6, 6),
+                Tag = lim.Key,
+                Content = new TextBlock { Text = PillLabel(lim), FontSize = 12.5 },
+            };
+            btn.Click += GaugePick;
+            GaugeSelect.Children.Add(btn);
+        }
+    }
+
+    private static string PillLabel(UsageLimit l)
+    {
+        if (l.Key.StartsWith("weekly_scoped"))
+        {
+            var i = l.Label.LastIndexOf('·');
+            return "7d " + (i >= 0 ? l.Label[(i + 1)..].Trim() : "model");
+        }
+        return l.Short;
+    }
+
+    private void GaugePick(object sender, RoutedEventArgs e)
+    {
+        if ((sender as Button)?.Tag is string key) App.SetGaugeKey(key);
     }
 
     private async Task RefreshAsync()

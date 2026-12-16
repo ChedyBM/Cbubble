@@ -74,4 +74,38 @@ internal static class Native
             CloseHandle(handle);
         }
     }
+
+    private delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsIconic(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowTextLength(IntPtr hwnd);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+
+    /// <summary>
+    /// Does one of the given processes own a real top-level window that is open right now —
+    /// visible, not minimized, and titled? That is how we tell "the Claude Desktop window is
+    /// open" from "only its background helper processes are alive" (which own no such window),
+    /// and from a window closed to the tray or minimized (not visible / iconic).
+    /// </summary>
+    public static bool AnyOpenWindow(ISet<int> pids)
+    {
+        if (pids.Count == 0) return false;
+        var open = false;
+        EnumWindows((hwnd, _) =>
+        {
+            if (!IsWindowVisible(hwnd) || IsIconic(hwnd) || GetWindowTextLength(hwnd) == 0) return true;
+            GetWindowThreadProcessId(hwnd, out var pid);
+            if (pids.Contains((int)pid)) { open = true; return false; }
+            return true;
+        }, IntPtr.Zero);
+        return open;
+    }
 }

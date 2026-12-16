@@ -15,10 +15,7 @@ namespace Cbubble;
 /// </summary>
 public partial class BarWindow : Window
 {
-    private const int Segments = 10;
-    private static readonly Brush Label = Ui.Make("#B8FFFFFF");
-    private static readonly Brush Value = Ui.Make("#F2FFFFFF");
-    private static readonly Brush Empty = Ui.Make("#38FFFFFF");
+    private const double Cx = 22, Cy = 22, R = 18, Start = 225, Span = 270;
     private static readonly Brush Hover = Ui.Make("#1AFFFFFF");
     private static readonly Brush Idle = Ui.Make("#01000000");
 
@@ -47,62 +44,41 @@ public partial class BarWindow : Window
 
     private void Render(UsageSnapshot snap)
     {
-        Rows.Children.Clear();
-        // The session window, then the weekly limit of the model in use (e.g. Fable); until
-        // the usage service has told us that one, the all-models week stands in.
-        var rows = new[] { snap.Find("five_hour"), snap.Scoped ?? snap.Find("seven_day") };
-        if (rows.All(r => r is null))
+        Track.Data = MakeArc(Start, Span);
+        var limit = snap.Find(App.GaugeKey);
+        if (limit is null)
         {
-            Rows.Children.Add(new TextBlock
-            {
-                Text = snap.Error is null ? "Claude · …" : "Claude · no data",
-                Foreground = Label,
-                VerticalAlignment = VerticalAlignment.Center,
-            });
+            MetricTag.Text = App.GaugeKey.StartsWith("five") ? "5h" : "7d";
+            Pct.Text = snap.Error is null ? "…" : "–";
+            Pct.FontSize = 13;
+            Arc.Data = null;
         }
         else
         {
-            if (rows[0] is not null || snap.Find("five_hour") is null) AddRow("5h", rows[0]);
-            AddRow("7d", rows[1]);
+            var p = Math.Clamp(limit.Percent, 0, 100);
+            MetricTag.Text = limit.Short;
+            Pct.Text = $"{Math.Round(p)}%";
+            Pct.FontSize = p >= 100 ? 11 : 13;
+            Arc.Stroke = Ui.Level(p);
+            Arc.Data = p > 0 ? MakeArc(Start, Span * p / 100) : null;
         }
-        Ground.ToolTip = snap.Error ?? (snap.FetchedAt is { } at
-            ? $"5h: {rows[0]?.Label ?? "–"}\n7d: {rows[1]?.Label ?? "–"}\nUpdated {at:HH:mm:ss}"
-            : null);
+        Ground.ToolTip = snap.Error ?? (limit is not null
+            ? $"{limit.Label}\n{limit.ResetLong}" + (snap.FetchedAt is { } at ? $"\nUpdated {at:HH:mm:ss}" : "")
+            : "Claude · no data");
         Ground.Opacity = snap.Error is null ? 1 : 0.6;
     }
 
-    private void AddRow(string name, UsageLimit? limit)
+    /// <summary>A rounded arc of the gauge ring, measured clockwise from the bottom-left (225°).</summary>
+    private static Geometry MakeArc(double startDeg, double sweepDeg)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 1, 0, 1) };
-        row.Children.Add(new TextBlock { Text = name, Width = 20, Foreground = Label, VerticalAlignment = VerticalAlignment.Center });
-
-        var percent = limit?.Percent ?? 0;
-        var lit = limit is null ? 0 : Math.Clamp((int)Math.Round(percent / 100 * Segments), percent > 0 ? 1 : 0, Segments);
-        var fill = Ui.Level(percent);
-        for (var i = 0; i < Segments; i++)
+        static Point P(double deg)
         {
-            row.Children.Add(new Rectangle
-            {
-                Width = 6,
-                Height = 9,
-                RadiusX = 1.5,
-                RadiusY = 1.5,
-                Margin = new Thickness(0, 0, 2, 0),
-                Fill = i < lit ? fill : Empty,
-                VerticalAlignment = VerticalAlignment.Center,
-            });
+            var a = deg * Math.PI / 180;
+            return new Point(Cx + R * Math.Sin(a), Cy - R * Math.Cos(a));
         }
-
-        var text = limit is null ? "–" : limit.ResetShort.Length > 0 ? $"{limit.PercentText} · {limit.ResetShort}" : limit.PercentText;
-        row.Children.Add(new TextBlock
-        {
-            Text = text,
-            Foreground = Value,
-            Margin = new Thickness(5, 0, 0, 0),
-            MinWidth = 54,
-            VerticalAlignment = VerticalAlignment.Center,
-        });
-        Rows.Children.Add(row);
+        var fig = new PathFigure { StartPoint = P(startDeg), IsClosed = false };
+        fig.Segments.Add(new ArcSegment(P(startDeg + sweepDeg), new Size(R, R), 0, sweepDeg > 180, SweepDirection.Clockwise, true));
+        return new PathGeometry(new[] { fig });
     }
 
     /// <summary>Just left of the tray, centred in the taskbar's height (physical pixels).</summary>
@@ -117,7 +93,7 @@ public partial class BarWindow : Window
             var right = tray != IntPtr.Zero && Native.GetWindowRect(tray, out var trayRect) && trayRect.Left > barRect.Left
                 ? trayRect.Left
                 : barRect.Right - 320;
-            x = right - me.Width - 6;
+            x = right - me.Width - 1;
             y = barRect.Top + (barRect.Height - me.Height) / 2;
         }
         else
@@ -130,7 +106,11 @@ public partial class BarWindow : Window
 
     private void OnClick(object sender, MouseButtonEventArgs e)
     {
-        if (_details is { IsVisible: true })
+        // Toggle. Clicking the strip while the card is open deactivates the card first, so by the
+        // time this fires the card may have just hidden itself — treat a hide within the last
+        // moment as "this click closed it" and don't reopen.
+        if (_details is not null &&
+            (_details.IsVisible || DateTime.Now - _details.HiddenAt < TimeSpan.FromMilliseconds(350)))
         {
             _details.Dismiss();
             return;

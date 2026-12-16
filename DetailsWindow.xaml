@@ -52,6 +52,8 @@
                     <!-- Usage limits -->
                     <Border Background="{StaticResource Panel}" CornerRadius="20" Padding="16,14,16,6">
                         <StackPanel>
+                            <TextBlock Text="Taskbar gauge" Foreground="{StaticResource Text3}" FontSize="11.5" Margin="0,0,0,2"/>
+                            <WrapPanel x:Name="GaugeSelect" Margin="0,0,0,12"/>
                             <TextBlock x:Name="UsageNote" Foreground="{StaticResource Text2}" TextWrapping="Wrap"
                                        Margin="0,0,0,8" Visibility="Collapsed"/>
                             <ItemsControl x:Name="Limits">

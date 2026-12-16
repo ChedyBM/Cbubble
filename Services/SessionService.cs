@@ -15,6 +15,8 @@ public sealed class SessionInfo
     public string Status { get; init; } = "";
     public DateTime UpdatedAt { get; init; }
     public string? Transcript { get; init; }
+    /// <summary>Where the session runs: "claude-desktop" for the app, else a terminal / CLI.</summary>
+    public string Entrypoint { get; init; } = "";
     public bool Busy => Status == "busy";
     public bool IsSelected { get; set; }
 
@@ -74,25 +76,26 @@ public sealed class SessionService
     private static string ProjectsDir => System.IO.Path.Combine(Paths.ClaudeHome, "projects");
 
     /// <summary>
-    /// Is the Claude Desktop app running? Its processes are named "claude" like the Claude Code
-    /// CLI's, so they are told apart by where the exe lives: the Store package
-    /// (...\WindowsApps\Claude_...) or the classic installer's folder (...\AnthropicClaude\...).
-    /// CBUBBLE_DESKTOP_PATH replaces those markers (testing).
+    /// The process ids of the Claude Desktop app (its main process and the Electron helpers).
+    /// They are named "claude" like the Claude Code CLI's, so they are told apart by where the exe
+    /// lives: the Store package (...\WindowsApps\Claude_...) or the classic installer's folder
+    /// (...\AnthropicClaude\...). CBUBBLE_DESKTOP_PATH replaces those markers (testing).
     /// </summary>
-    public static bool DesktopRunning()
+    private static HashSet<int> DesktopPids()
     {
         var markers = Environment.GetEnvironmentVariable("CBUBBLE_DESKTOP_PATH") is { Length: > 0 } custom
             ? new[] { custom }
             : new[] { @"\WindowsApps\Claude_", @"\AnthropicClaude\" };
-        var found = false;
+        var pids = new HashSet<int>();
         foreach (var process in Process.GetProcessesByName("claude"))
         {
             try
             {
                 // QueryFullProcessImageName (via Cbubble.Native) reads the path at standard-user
                 // level and works for Store-packaged installs, unlike process.MainModule.
-                var path = found ? null : Cbubble.Native.ProcessPath(process.Id);
-                if (path is not null && markers.Any(m => path.Contains(m, StringComparison.OrdinalIgnoreCase))) found = true;
+                var path = Cbubble.Native.ProcessPath(process.Id);
+                if (path is not null && markers.Any(m => path.Contains(m, StringComparison.OrdinalIgnoreCase)))
+                    pids.Add(process.Id);
             }
             catch
             {
@@ -103,8 +106,42 @@ public sealed class SessionService
                 process.Dispose();
             }
         }
-        return found;
+        return pids;
     }
+
+    /// <summary>
+    /// Is a Claude Desktop window open on screen right now? True only while one of its processes
+    /// owns a real, visible, non-minimized top-level window — not when the app is merely alive in
+    /// the tray or minimized, and not for its stray background helper processes.
+    /// </summary>
+    public static bool DesktopWindowOpen() => Cbubble.Native.AnyOpenWindow(DesktopPids());
+
+    /// <summary>Is a Claude Code session running outside the desktop app (a terminal / CLI session)?</summary>
+    public bool TerminalActive()
+    {
+        var dir = System.IO.Path.Combine(Paths.ClaudeHome, "sessions");
+        if (!Directory.Exists(dir)) return false;
+        foreach (var file in Directory.EnumerateFiles(dir, "*.json"))
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(ReadShared(file));
+                var r = doc.RootElement;
+                var pid = (int)r.Num("pid");
+                if (pid != 0 && Alive(pid) && r.Str("entrypoint") != "claude-desktop") return true;
+            }
+            catch
+            {
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Should the strip be shown? Yes while a Claude Desktop window is open, or a Claude Code
+    /// terminal session is running. No for a tray/minimized window or stray background processes.
+    /// </summary>
+    public bool ClaudePresent() => TerminalActive() || DesktopWindowOpen();
 
     /// <summary>Is any Claude Code session open? (A registry entry whose process is alive.)</summary>
     public bool AnyOpen()
@@ -149,6 +186,7 @@ public sealed class SessionService
                     Name = name.Length > 0 ? name : System.IO.Path.GetFileName(cwd.TrimEnd('\\', '/')),
                     Status = r.Str("status"),
                     UpdatedAt = DateTimeOffset.FromUnixTimeMilliseconds(Math.Max(r.Num("statusUpdatedAt"), r.Num("updatedAt"))).LocalDateTime,
+                    Entrypoint = r.Str("entrypoint"),
                     Transcript = FindTranscript(id),
                 });
             }
