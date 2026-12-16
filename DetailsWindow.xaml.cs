@@ -23,6 +23,8 @@ public partial class DetailsWindow : Window
     {
         InitializeComponent();
         App.UsageChanged += ShowUsage;
+        App.UpdateFound += () => Dispatcher.Invoke(ShowUpdate);
+        App.UpdateStateChanged += () => Dispatcher.Invoke(ShowUpdate);
         _timer.Tick += (_, _) => _ = RefreshAsync();
         SizeChanged += (_, _) => Anchor();
         Deactivated += (_, _) => Dispatcher.BeginInvoke(DismissIfInactive, DispatcherPriority.Background);
@@ -37,6 +39,7 @@ public partial class DetailsWindow : Window
     {
         _anchor = anchor;
         ShowUsage(App.Snapshot);
+        ShowUpdate();
         Autostart.Content = AutostartOn() ? "✓ Starts with Windows" : "Start with Windows";
         Show();
         Activate();
@@ -122,6 +125,27 @@ public partial class DetailsWindow : Window
     {
         if ((sender as Button)?.Tag is string key) App.SetGaugeKey(key);
     }
+
+    /// <summary>The "update available" banner, shown only once a newer release has been found.</summary>
+    private void ShowUpdate()
+    {
+        if (App.UpdateAvailable is { } info)
+        {
+            UpdateBanner.Visibility = Visibility.Visible;
+            UpdateTitle.Text = App.Updating ? "Mise à jour en cours…" : $"Version {info.Version} disponible";
+            UpdateSub.Text = App.Updating
+                ? "Téléchargement puis installation — l'app va redémarrer."
+                : $"Vous avez la {UpdateService.Current}. Cliquez pour installer.";
+            UpdateButton.Content = App.Updating ? "…" : "Installer";
+            UpdateButton.IsEnabled = !App.Updating;
+        }
+        else
+        {
+            UpdateBanner.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void OnUpdate(object sender, RoutedEventArgs e) => (Application.Current as App)?.InstallUpdate();
 
     private async Task RefreshAsync()
     {

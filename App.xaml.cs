@@ -9,6 +9,7 @@ public partial class App : Application
     private Mutex? _single;
     private DispatcherTimer? _usageTimer;
     private DispatcherTimer? _watchTimer;
+    private DispatcherTimer? _updateTimer;
     private BarWindow? _bar;
     private System.Windows.Forms.NotifyIcon? _tray;
     private bool _checking;
@@ -67,6 +68,15 @@ public partial class App : Application
     /// its percentage in green while this holds.</summary>
     public static bool SessionActive { get; private set; }
 
+    /// <summary>A newer release is available (null until one is found). Shown in the card and the tray.</summary>
+    public static UpdateInfo? UpdateAvailable { get; private set; }
+    /// <summary>An update download/install is under way.</summary>
+    public static bool Updating { get; private set; }
+    /// <summary>Raised when an update is first found.</summary>
+    public static event Action? UpdateFound;
+    /// <summary>Raised when the update install starts or fails (so the card can reflect it).</summary>
+    public static event Action? UpdateStateChanged;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -104,6 +114,61 @@ public partial class App : Application
         // --open / --feed: start with the card (and the first agent's feed) open, for screenshots.
         if (ClaudeOpen && (e.Args.Contains("--open") || e.Args.Contains("--feed")))
             _bar.OpenDetails(e.Args.Contains("--feed"));
+
+        // Offer updates from GitHub: check shortly after start, then every 6 hours.
+        if (!Offline)
+        {
+            _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromHours(6) };
+            _updateTimer.Tick += (_, _) => _ = CheckUpdatesAsync();
+            _updateTimer.Start();
+            _ = CheckUpdatesAsync();
+        }
+    }
+
+    private async Task CheckUpdatesAsync()
+    {
+        if (UpdateAvailable is not null) return;
+        // CBUBBLE_FAKE_UPDATE=<version>: show the banner without a real release (UI testing).
+        var info = Environment.GetEnvironmentVariable("CBUBBLE_FAKE_UPDATE") is { Length: > 0 } fake
+                   && Version.TryParse(fake, out var fv)
+            ? new UpdateInfo(fv, "test")
+            : await UpdateService.CheckAsync();
+        if (info is null) return;
+        UpdateAvailable = info;
+        Log($"update available: {info.Version}");
+        UpdateFound?.Invoke();
+        try
+        {
+            _tray?.ShowBalloonTip(6000, "Cbubble",
+                $"Version {info.Version} disponible — cliquez pour l'installer.",
+                System.Windows.Forms.ToolTipIcon.Info);
+        }
+        catch { }
+    }
+
+    /// <summary>Download the latest MSI and let the helper install it, then exit so the exe can be
+    /// replaced. Called from the card button or the tray balloon.</summary>
+    public async void InstallUpdate()
+    {
+        if (UpdateAvailable is null || Updating) return;
+        Updating = true;
+        UpdateStateChanged?.Invoke();
+        var ok = await UpdateService.DownloadAndRunAsync();
+        if (ok)
+        {
+            Log($"update {UpdateAvailable.Version}: installer launched, exiting");
+            Shutdown();
+            return;
+        }
+        Updating = false;
+        UpdateStateChanged?.Invoke();
+        try
+        {
+            _tray?.ShowBalloonTip(6000, "Cbubble",
+                "Échec du téléchargement de la mise à jour. Réessayez plus tard.",
+                System.Windows.Forms.ToolTipIcon.Warning);
+        }
+        catch { }
     }
 
     private async Task WatchAsync()
@@ -194,6 +259,11 @@ public partial class App : Application
 
         var menu = new System.Windows.Forms.ContextMenuStrip();
         menu.Items.Add("Ouvrir Cbubble", null, (_, _) => _bar?.OpenDetails(false));
+        menu.Items.Add("Rechercher les mises à jour", null, (_, _) =>
+        {
+            if (UpdateAvailable is not null) InstallUpdate();
+            else _ = CheckUpdatesAsync();
+        });
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
         menu.Items.Add("Quitter", null, (_, _) => Shutdown());
 
@@ -205,6 +275,7 @@ public partial class App : Application
             ContextMenuStrip = menu,
         };
         _tray.DoubleClick += (_, _) => _bar?.OpenDetails(false);
+        _tray.BalloonTipClicked += (_, _) => InstallUpdate();
     }
 
     protected override void OnExit(ExitEventArgs e)

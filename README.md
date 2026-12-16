@@ -28,6 +28,8 @@ The gauge shows while you're using Claude — a Claude Desktop window is open (m
 
 Run the `.msi` and follow the wizard: it installs per-user (no admin), adds a Start-menu entry, and starts Cbubble with Windows. Windows SmartScreen may warn because the installer is not code-signed — choose **More info → Run anyway**.
 
+Once installed, Cbubble checks GitHub for new versions and offers a one-click update — from a banner in the card or a tray notification; it installs the new `.msi` in place and relaunches.
+
 See the [changelog](CHANGELOG.md) for what changed in each version.
 
 ## Run

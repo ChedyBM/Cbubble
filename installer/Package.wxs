@@ -6,7 +6,7 @@
        reading the usage need no special permission at standard-user level. -->
   <Package Name="Cbubble"
            Manufacturer="Cbubble"
-           Version="0.1.6.0"
+           Version="0.1.7.0"
            UpgradeCode="7B2C9E14-4F1A-4C3D-9E8B-2A6D5C0F1E33"
            Scope="perUser"
            Compressed="yes">

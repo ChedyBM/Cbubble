@@ -4,6 +4,13 @@ All notable changes to Cbubble are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.7] - 2026-12-16
+
+### Added
+- Auto-update: Cbubble checks the project's GitHub releases and, when a newer version is
+  available, offers a one-click install — a tray balloon and a banner in the card. It
+  downloads the MSI and upgrades in place (per-user, no admin), then relaunches.
+
 ## [0.1.6] - 2026-12-16
 
 ### Changed

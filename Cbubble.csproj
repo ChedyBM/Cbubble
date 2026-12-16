@@ -11,7 +11,7 @@
     <AssemblyName>Cbubble</AssemblyName>
     <RootNamespace>Cbubble</RootNamespace>
     <ApplicationIcon>icon.ico</ApplicationIcon>
-    <Version>0.1.6</Version>
+    <Version>0.1.7</Version>
     <!-- WPF drives DPI through app.manifest (PerMonitorV2); WinForms' DPI-API warning doesn't apply. -->
     <NoWarn>WFAC010</NoWarn>
   </PropertyGroup>

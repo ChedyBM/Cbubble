@@ -49,6 +49,24 @@
 
             <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-6,0" Padding="0,0,6,0">
                 <StackPanel>
+                    <!-- Update banner (hidden until a newer release is found) -->
+                    <Border x:Name="UpdateBanner" Background="{StaticResource Accent}" CornerRadius="16"
+                            Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="UpdateTitle" Text="Update available" FontWeight="SemiBold" Foreground="White"/>
+                                <TextBlock x:Name="UpdateSub" Foreground="#E6FFFFFF" FontSize="12" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button x:Name="UpdateButton" Grid.Column="1" Style="{StaticResource Flat}"
+                                    Background="#33FFFFFF" Foreground="White" Padding="14,7"
+                                    VerticalAlignment="Center" Margin="10,0,0,0" Click="OnUpdate" Content="Install"/>
+                        </Grid>
+                    </Border>
+
                     <!-- Usage limits -->
                     <Border Background="{StaticResource Panel}" CornerRadius="20" Padding="16,14,16,6">
                         <StackPanel>
