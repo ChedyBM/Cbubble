@@ -38,25 +38,27 @@
                         <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"/>
                     </Button>
                     <Popup x:Name="StylePopup" PlacementTarget="{Binding ElementName=StyleButton}" Placement="Bottom"
-                           StaysOpen="False" AllowsTransparency="True" HorizontalOffset="-44" VerticalOffset="4">
-                        <Border Background="{StaticResource Card}" CornerRadius="12" Padding="4"
+                           StaysOpen="False" AllowsTransparency="True" HorizontalOffset="-178" VerticalOffset="6">
+                        <Border Background="{StaticResource Card}" CornerRadius="14" Padding="14,10"
                                 BorderBrush="{StaticResource Edge}" BorderThickness="1">
                             <Border.Effect>
-                                <DropShadowEffect BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.5" Color="Black"/>
+                                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.55" Color="Black"/>
                             </Border.Effect>
-                            <StackPanel Orientation="Horizontal">
-                                <Button x:Name="StyleGauge" Style="{StaticResource Flat}" Padding="10" Click="PickGauge" ToolTip="Jauge">
-                                    <Grid Width="18" Height="16">
-                                        <Path Data="M 2.5,13.5 A 6.5,6.5 0 1 1 15.5,13.5" Stroke="{StaticResource Text}"
-                                              StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                                        <Line X1="9" Y1="9" X2="12.5" Y2="6" Stroke="{StaticResource Text}"
-                                              StrokeThickness="1.6" StrokeStartLineCap="Round"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Style du widget" VerticalAlignment="Center" FontSize="13"
+                                           Foreground="{StaticResource Text}" Margin="2,0,14,0"/>
+                                <Button x:Name="StyleGauge" Style="{StaticResource Flat}" Padding="11" Click="PickGauge" ToolTip="Jauge">
+                                    <Grid Width="22" Height="20">
+                                        <Path Data="M 3,17 A 8,8 0 1 1 19,17" Stroke="{StaticResource Text}"
+                                              StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Line X1="11" Y1="16.5" X2="14.5" Y2="9.5" Stroke="{StaticResource Text}"
+                                              StrokeThickness="1.8" StrokeStartLineCap="Round"/>
                                     </Grid>
                                 </Button>
-                                <Button x:Name="StyleStrip" Style="{StaticResource Flat}" Padding="10" Margin="4,0,0,0" Click="PickStrip" ToolTip="2 lignes">
-                                    <StackPanel Width="18" VerticalAlignment="Center">
-                                        <Border Height="3.5" CornerRadius="2" Background="{StaticResource Text}" Width="16" Margin="0,0,0,3.5"/>
-                                        <Border Height="3.5" CornerRadius="2" Background="{StaticResource Text}" Width="11" HorizontalAlignment="Left"/>
+                                <Button x:Name="StyleStrip" Style="{StaticResource Flat}" Padding="11" Margin="6,0,0,0" Click="PickStrip" ToolTip="2 lignes">
+                                    <StackPanel Width="22" VerticalAlignment="Center">
+                                        <Border Height="4" CornerRadius="2" Background="{StaticResource Text}" Width="20" Margin="0,0,0,4.5"/>
+                                        <Border Height="4" CornerRadius="2" Background="{StaticResource Text}" Width="13" HorizontalAlignment="Left"/>
                                     </StackPanel>
                                 </Button>
                             </StackPanel>

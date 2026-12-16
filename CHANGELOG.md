@@ -2,6 +2,11 @@
 
 All notable changes to Cbubble are documented here.
 
+## [0.2.1] - 2026-12-16
+
+### Changed
+- Larger widget-style menu, with a "Style du widget" label beside the two style icons.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added
