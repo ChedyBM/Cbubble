@@ -101,14 +101,20 @@ public partial class DetailsWindow : Window
     /// <summary>The gear opens a small menu to choose the widget style (icons only).</summary>
     private void OnStyleMenu(object sender, RoutedEventArgs e)
     {
-        StyleGauge.Background = App.WidgetStyle == "gauge" ? Ui.Selected : System.Windows.Media.Brushes.Transparent;
-        StyleStrip.Background = App.WidgetStyle == "strip" ? Ui.Selected : System.Windows.Media.Brushes.Transparent;
+        HighlightStyle();
         StylePopup.IsOpen = true;
     }
 
-    private void PickGauge(object sender, RoutedEventArgs e) { App.SetWidgetStyle("gauge"); StylePopup.IsOpen = false; }
+    // Picking a style applies it but leaves the menu open, so styles can be compared quickly.
+    private void PickGauge(object sender, RoutedEventArgs e) { App.SetWidgetStyle("gauge"); HighlightStyle(); }
 
-    private void PickStrip(object sender, RoutedEventArgs e) { App.SetWidgetStyle("strip"); StylePopup.IsOpen = false; }
+    private void PickStrip(object sender, RoutedEventArgs e) { App.SetWidgetStyle("strip"); HighlightStyle(); }
+
+    private void HighlightStyle()
+    {
+        StyleGauge.Background = App.WidgetStyle == "gauge" ? Ui.Selected : System.Windows.Media.Brushes.Transparent;
+        StyleStrip.Background = App.WidgetStyle == "strip" ? Ui.Selected : System.Windows.Media.Brushes.Transparent;
+    }
 
     /// <summary>Click a limit row to show it in the widget: one for the gauge, up to two for the strip.</summary>
     private void OnLimitClick(object sender, MouseButtonEventArgs e)

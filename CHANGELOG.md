@@ -2,6 +2,15 @@
 
 All notable changes to Cbubble are documented here.
 
+## [0.2.2] - 2026-12-16
+
+### Added
+- A separator in the agent feed before each new prompt, so successive exchanges are easy to tell apart.
+
+### Fixed
+- The widget-style menu now stays open after picking a style, so styles can be compared.
+- The agent feed no longer jumps back to the bottom on every update when you have scrolled up to read; it only follows new activity if you are already at the bottom.
+
 ## [0.2.1] - 2026-12-16
 
 ### Changed

@@ -53,6 +53,9 @@ public sealed class FeedItem
     public string Text { get; init; } = "";
     public bool Mono { get; init; }
     public Brush KindBrush { get; init; } = Ui.Soft;
+    /// <summary>Start of a new exchange (a user prompt after earlier activity): draws a separator.</summary>
+    public bool Divider { get; set; }
+    public System.Windows.Visibility DividerVis => Divider ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
     public string TimeText => Time.ToString("HH:mm:ss");
     public FontFamily Face => Mono ? MonoFace : TextFace;
 
@@ -335,6 +338,10 @@ public sealed class SessionService
                 // The tail's first line may be cut, the last one half-written.
             }
         }
+        // A separator before each new user prompt (a fresh launch within the session).
+        for (var i = 1; i < items.Count; i++)
+            if (items[i].Kind == "Prompt") items[i].Divider = true;
+
         return items.Count > max ? items.GetRange(items.Count - max, max) : items;
     }
 

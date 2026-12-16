@@ -43,6 +43,8 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="10,6,10,8">
+                                        <Border Height="1" Background="{StaticResource Edge}" Margin="0,2,0,10"
+                                                Visibility="{Binding DividerVis}"/>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="{Binding Kind}" Foreground="{Binding KindBrush}"
                                                        FontSize="11.5" FontWeight="SemiBold"/>

@@ -57,10 +57,22 @@ public partial class FeedWindow : Window
             if (agent != _agent) return;
             var signature = items.Count == 0 ? "0" : $"{items.Count}|{items[^1].Time.Ticks}|{items[^1].Text.Length}";
             if (signature == _signature) return;
+            var firstLoad = _signature.Length == 0;
             _signature = signature;
+
+            // Only follow new activity to the bottom when the reader is already there (or on first
+            // load); if they scrolled up to read, keep their place instead of yanking them down.
+            var stick = firstLoad || Scroller.ScrollableHeight <= 0
+                        || Scroller.VerticalOffset >= Scroller.ScrollableHeight - 4;
+            var keepAt = Scroller.VerticalOffset;
+
             Items.ItemsSource = items;
             EmptyNote.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            await Dispatcher.BeginInvoke(Scroller.ScrollToEnd, DispatcherPriority.Loaded);
+            await Dispatcher.BeginInvoke(() =>
+            {
+                if (stick) Scroller.ScrollToEnd();
+                else Scroller.ScrollToVerticalOffset(keepAt);
+            }, DispatcherPriority.Loaded);
         }
         catch
         {
