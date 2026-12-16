@@ -2,14 +2,25 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 
+  <!-- The version comes from build.ps1 (-d Version=...), read from Cbubble.csproj so it stays in
+       step with the app. The fallback keeps a bare `wix build` working too. -->
+  <?ifndef Version ?>
+  <?define Version = "0.1.7" ?>
+  <?endif ?>
+
   <!-- Per-user MSI: installs without administrator rights. Observing the Claude process and
        reading the usage need no special permission at standard-user level. -->
   <Package Name="Cbubble"
            Manufacturer="Cbubble"
-           Version="0.1.7.0"
+           Version="$(Version).0"
            UpgradeCode="7B2C9E14-4F1A-4C3D-9E8B-2A6D5C0F1E33"
            Scope="perUser"
            Compressed="yes">
+
+    <!-- Version shown in the MSI's own properties (right-click > Properties > Details). -->
+    <SummaryInformation Description="Cbubble $(Version)"
+                        Comments="Cbubble $(Version) — Claude Code usage in the Windows taskbar"
+                        Keywords="Cbubble, Claude Code, usage, installer" />
 
     <MajorUpgrade DowngradeErrorMessage="Une version plus recente de Cbubble est deja installee." />
     <MediaTemplate EmbedCab="yes" />
