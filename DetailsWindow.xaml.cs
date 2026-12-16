@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using Cbubble.Services;
 using Microsoft.Win32;
@@ -81,49 +82,40 @@ public partial class DetailsWindow : Window
 
     private void ShowUsage(UsageSnapshot snap)
     {
+        // Mark which limits are shown in the widget (one for the gauge, two for the strip), then
+        // re-bind so the highlight refreshes even when the snapshot object has not changed (a
+        // style or metric change raises UsageChanged with the same snapshot).
+        var strip = App.WidgetStyle == "strip";
+        foreach (var l in snap.Limits)
+            l.Selected = strip ? App.StripKeys.Contains(l.Key) : l.Key == App.GaugeKey;
+        Limits.ItemsSource = null;
         Limits.ItemsSource = snap.Limits;
+
         var updated = snap.FetchedAt is { } at ? $"updated {at:HH:mm}" : "waiting for data";
         if (snap.FetchedAt is not null && snap.Source.Length > 0) updated += $" · {snap.Source}";
         Sub.Text = snap.Plan.Length > 0 ? $"{snap.Plan} plan · {updated}" : $"Usage · {updated}";
         UsageNote.Text = snap.Error ?? (snap.Limits.Count == 0 ? "Loading usage…" : "");
         UsageNote.Visibility = UsageNote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        BuildGaugeSelect(snap);
     }
 
-    /// <summary>Pills to pick which limit the taskbar gauge shows; the active one is highlighted.</summary>
-    private void BuildGaugeSelect(UsageSnapshot snap)
+    /// <summary>The gear opens a small menu to choose the widget style (icons only).</summary>
+    private void OnStyleMenu(object sender, RoutedEventArgs e)
     {
-        GaugeSelect.Children.Clear();
-        foreach (var lim in snap.Limits)
-        {
-            var active = lim.Key == App.GaugeKey;
-            var btn = new Button
-            {
-                Style = (Style)FindResource("Flat"),
-                Background = active ? Ui.Selected : Ui.Chip,
-                Padding = new Thickness(11, 5, 11, 5),
-                Margin = new Thickness(0, 0, 6, 6),
-                Tag = lim.Key,
-                Content = new TextBlock { Text = PillLabel(lim), FontSize = 12.5 },
-            };
-            btn.Click += GaugePick;
-            GaugeSelect.Children.Add(btn);
-        }
+        StyleGauge.Background = App.WidgetStyle == "gauge" ? Ui.Selected : System.Windows.Media.Brushes.Transparent;
+        StyleStrip.Background = App.WidgetStyle == "strip" ? Ui.Selected : System.Windows.Media.Brushes.Transparent;
+        StylePopup.IsOpen = true;
     }
 
-    private static string PillLabel(UsageLimit l)
-    {
-        if (l.Key.StartsWith("weekly_scoped"))
-        {
-            var i = l.Label.LastIndexOf('·');
-            return "7d " + (i >= 0 ? l.Label[(i + 1)..].Trim() : "model");
-        }
-        return l.Short;
-    }
+    private void PickGauge(object sender, RoutedEventArgs e) { App.SetWidgetStyle("gauge"); StylePopup.IsOpen = false; }
 
-    private void GaugePick(object sender, RoutedEventArgs e)
+    private void PickStrip(object sender, RoutedEventArgs e) { App.SetWidgetStyle("strip"); StylePopup.IsOpen = false; }
+
+    /// <summary>Click a limit row to show it in the widget: one for the gauge, up to two for the strip.</summary>
+    private void OnLimitClick(object sender, MouseButtonEventArgs e)
     {
-        if ((sender as Button)?.Tag is string key) App.SetGaugeKey(key);
+        if ((sender as FrameworkElement)?.Tag is not UsageLimit lim) return;
+        if (App.WidgetStyle == "strip") App.ToggleStripKey(lim.Key);
+        else App.SetGaugeKey(lim.Key);
     }
 
     /// <summary>The "update available" banner, shown only once a newer release has been found.</summary>

@@ -5,22 +5,31 @@
         ShowInTaskbar="False" Topmost="True" ShowActivated="False" Focusable="False"
         SizeToContent="WidthAndHeight" ResizeMode="NoResize"
         FontFamily="{StaticResource Face}" FontSize="11" UseLayoutRounding="True">
-    <!-- A round gauge, like a car dial: one limit's percentage in the middle, arc filling around. -->
-    <Border x:Name="Ground" Background="#01000000" CornerRadius="22" Width="44" Height="44" Cursor="Hand"
-            MouseLeftButtonUp="OnClick" MouseEnter="OnEnter" MouseLeave="OnLeave"
-            ToolTipService.InitialShowDelay="600">
-        <Grid>
-            <Path x:Name="Track" Stroke="#2EFFFFFF" StrokeThickness="4.5"
-                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-            <Path x:Name="Arc" StrokeThickness="4.5"
-                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock x:Name="MetricTag" Text="5h" FontSize="7.5" Foreground="#9FFFFFFF"
-                           HorizontalAlignment="Center" Margin="0,0,0,-2"/>
-                <TextBlock x:Name="Pct" Text="–" FontSize="13" FontWeight="SemiBold"
-                           Foreground="#F2FFFFFF" HorizontalAlignment="Center"
-                           FontFamily="{StaticResource Display}"/>
-            </StackPanel>
-        </Grid>
-    </Border>
+    <Grid>
+        <!-- Gauge style: a round car-dial, one limit's percentage in the middle. -->
+        <Border x:Name="Ground" Background="#01000000" CornerRadius="22" Width="44" Height="44" Cursor="Hand"
+                MouseLeftButtonUp="OnClick" MouseEnter="OnEnter" MouseLeave="OnLeave"
+                ToolTipService.InitialShowDelay="600">
+            <Grid>
+                <Path x:Name="Track" Stroke="#2EFFFFFF" StrokeThickness="4.5"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <Path x:Name="Arc" StrokeThickness="4.5"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock x:Name="MetricTag" Text="5h" FontSize="7.5" Foreground="#9FFFFFFF"
+                               HorizontalAlignment="Center" Margin="0,0,0,-2"/>
+                    <TextBlock x:Name="Pct" Text="–" FontSize="13" FontWeight="SemiBold"
+                               Foreground="#F2FFFFFF" HorizontalAlignment="Center"
+                               FontFamily="{StaticResource Display}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Strip style: two rows, each a limit as a small bar with percentage and reset. -->
+        <Border x:Name="StripGround" Background="#01000000" CornerRadius="8" Padding="9,4" Cursor="Hand"
+                Visibility="Collapsed" MouseLeftButtonUp="OnClick" MouseEnter="OnEnter" MouseLeave="OnLeave"
+                ToolTipService.InitialShowDelay="600">
+            <StackPanel x:Name="StripRows"/>
+        </Border>
+    </Grid>
 </Window>

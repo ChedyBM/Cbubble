@@ -2,6 +2,13 @@
 
 All notable changes to Cbubble are documented here.
 
+## [0.2.0] - 2026-12-16
+
+### Added
+- Two taskbar widget styles, switchable from a gear menu in the card: the round gauge
+  (one metric) or the two-row strip (two metrics). Pick which limits appear by clicking
+  them in the card's list; the widget updates live and remembers the choice.
+
 ## [0.1.7] - 2026-12-16
 
 ### Added

@@ -29,10 +29,40 @@
                     <TextBlock x:Name="Sub" Text="Usage" Foreground="{StaticResource Accent}" FontSize="12.5"
                                TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
-                <Button Grid.Column="2" Style="{StaticResource Flat}" Padding="10,6" Click="OnClose"
-                        VerticalAlignment="Center" ToolTip="Close">
-                    <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"/>
-                </Button>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="StyleButton" Style="{StaticResource Flat}" Padding="9,6" Click="OnStyleMenu"
+                            ToolTip="Style du widget">
+                        <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13"/>
+                    </Button>
+                    <Button Style="{StaticResource Flat}" Padding="10,6" Click="OnClose" ToolTip="Close">
+                        <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"/>
+                    </Button>
+                    <Popup x:Name="StylePopup" PlacementTarget="{Binding ElementName=StyleButton}" Placement="Bottom"
+                           StaysOpen="False" AllowsTransparency="True" HorizontalOffset="-44" VerticalOffset="4">
+                        <Border Background="{StaticResource Card}" CornerRadius="12" Padding="4"
+                                BorderBrush="{StaticResource Edge}" BorderThickness="1">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.5" Color="Black"/>
+                            </Border.Effect>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="StyleGauge" Style="{StaticResource Flat}" Padding="10" Click="PickGauge" ToolTip="Jauge">
+                                    <Grid Width="18" Height="16">
+                                        <Path Data="M 2.5,13.5 A 6.5,6.5 0 1 1 15.5,13.5" Stroke="{StaticResource Text}"
+                                              StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Line X1="9" Y1="9" X2="12.5" Y2="6" Stroke="{StaticResource Text}"
+                                              StrokeThickness="1.6" StrokeStartLineCap="Round"/>
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="StyleStrip" Style="{StaticResource Flat}" Padding="10" Margin="4,0,0,0" Click="PickStrip" ToolTip="2 lignes">
+                                    <StackPanel Width="18" VerticalAlignment="Center">
+                                        <Border Height="3.5" CornerRadius="2" Background="{StaticResource Text}" Width="16" Margin="0,0,0,3.5"/>
+                                        <Border Height="3.5" CornerRadius="2" Background="{StaticResource Text}" Width="11" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </StackPanel>
             </Grid>
 
             <!-- Footer -->
@@ -68,25 +98,28 @@
                     </Border>
 
                     <!-- Usage limits -->
-                    <Border Background="{StaticResource Panel}" CornerRadius="20" Padding="16,14,16,6">
+                    <Border Background="{StaticResource Panel}" CornerRadius="20" Padding="8,8">
                         <StackPanel>
-                            <TextBlock Text="Taskbar gauge" Foreground="{StaticResource Text3}" FontSize="11.5" Margin="0,0,0,2"/>
-                            <WrapPanel x:Name="GaugeSelect" Margin="0,0,0,12"/>
                             <TextBlock x:Name="UsageNote" Foreground="{StaticResource Text2}" TextWrapping="Wrap"
-                                       Margin="0,0,0,8" Visibility="Collapsed"/>
+                                       Margin="8,4,8,8" Visibility="Collapsed"/>
+                            <!-- Click a limit to show it in the taskbar widget (one for the gauge, two for the strip). -->
                             <ItemsControl x:Name="Limits">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <StackPanel Margin="0,0,0,12">
-                                            <Grid>
-                                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold"/>
-                                                <TextBlock Text="{Binding PercentText}" HorizontalAlignment="Right"
-                                                           FontWeight="SemiBold" FontFamily="{StaticResource Display}"/>
-                                            </Grid>
-                                            <ProgressBar Style="{StaticResource Meter}" Value="{Binding Percent, Mode=OneWay}"
-                                                         Foreground="{Binding Brush}" Margin="0,7,0,6"/>
-                                            <TextBlock Text="{Binding ResetLong}" Foreground="{StaticResource Text2}" FontSize="12"/>
-                                        </StackPanel>
+                                        <Border Background="{Binding RowBrush}" CornerRadius="14" Padding="10,9" Margin="0,0,0,2"
+                                                Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="OnLimitClick"
+                                                ToolTip="Afficher dans le widget">
+                                            <StackPanel>
+                                                <Grid>
+                                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding PercentText}" HorizontalAlignment="Right"
+                                                               FontWeight="SemiBold" FontFamily="{StaticResource Display}"/>
+                                                </Grid>
+                                                <ProgressBar Style="{StaticResource Meter}" Value="{Binding Percent, Mode=OneWay}"
+                                                             Foreground="{Binding Brush}" Margin="0,7,0,6"/>
+                                                <TextBlock Text="{Binding ResetLong}" Foreground="{StaticResource Text2}" FontSize="12"/>
+                                            </StackPanel>
+                                        </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>

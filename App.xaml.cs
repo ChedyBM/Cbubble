@@ -30,30 +30,75 @@ public partial class App : Application
 
     private const string SettingsKey = @"Software\Cbubble";
 
-    /// <summary>Which limit the taskbar gauge shows (its key). Chosen in the card, kept across runs.</summary>
+    /// <summary>The taskbar widget's style: "gauge" (round dial, one metric) or "strip" (two rows).</summary>
+    public static string WidgetStyle { get; private set; } = "gauge";
+
+    /// <summary>Which limit the gauge shows (its key). Chosen in the card, kept across runs.</summary>
     public static string GaugeKey { get; private set; } = "five_hour";
 
-    private static void LoadGauge()
+    /// <summary>Which two limits the two-row strip shows (their keys), in order.</summary>
+    public static List<string> StripKeys { get; private set; } = new() { "five_hour", "seven_day" };
+
+    private static void LoadSettings()
     {
         try
         {
             using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(SettingsKey);
             if (k?.GetValue("Gauge") is string g && g.Length > 0) GaugeKey = g;
+            if (k?.GetValue("Style") is string s && (s == "gauge" || s == "strip")) WidgetStyle = s;
+            if (k?.GetValue("Strip") is string st && st.Length > 0)
+            {
+                var keys = st.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+                if (keys.Count > 0) StripKeys = keys.Take(2).ToList();
+            }
         }
         catch { }
     }
 
-    /// <summary>Change the gauge's limit, remember it, and redraw the strip and the card.</summary>
+    private static void SaveSetting(string name, string value)
+    {
+        try
+        {
+            using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(SettingsKey);
+            k?.SetValue(name, value);
+        }
+        catch { }
+    }
+
+    /// <summary>Switch the widget style (gauge / two-row strip), remember it, and redraw.</summary>
+    public static void SetWidgetStyle(string style)
+    {
+        if (style == WidgetStyle || (style != "gauge" && style != "strip")) return;
+        WidgetStyle = style;
+        SaveSetting("Style", style);
+        UsageChanged?.Invoke(Snapshot);
+    }
+
+    /// <summary>Change the gauge's single limit, remember it, and redraw the widget and the card.</summary>
     public static void SetGaugeKey(string key)
     {
         if (key == GaugeKey || key.Length == 0) return;
         GaugeKey = key;
-        try
+        SaveSetting("Gauge", key);
+        UsageChanged?.Invoke(Snapshot);
+    }
+
+    /// <summary>Add or remove a limit from the two-row strip (one or two, in click order).</summary>
+    public static void ToggleStripKey(string key)
+    {
+        if (key.Length == 0) return;
+        var keys = new List<string>(StripKeys);
+        if (keys.Contains(key))
         {
-            using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(SettingsKey);
-            k?.SetValue("Gauge", key);
+            if (keys.Count > 1) keys.Remove(key); // always keep at least one row
         }
-        catch { }
+        else
+        {
+            keys.Add(key);
+            while (keys.Count > 2) keys.RemoveAt(0); // at most two rows
+        }
+        StripKeys = keys;
+        SaveSetting("Strip", string.Join(",", keys));
         UsageChanged?.Invoke(Snapshot);
     }
 
@@ -92,7 +137,7 @@ public partial class App : Application
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
         Offline = e.Args.Contains("--offline");
-        LoadGauge();
+        LoadSettings();
         _bar = new BarWindow();
         SetupTray();
 

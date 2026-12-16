@@ -52,6 +52,11 @@ public sealed record UsageLimit
     }
 
     public Brush Brush => Ui.Level(Percent);
+
+    /// <summary>Whether this limit is one of those shown in the taskbar widget (set by the card).</summary>
+    public bool Selected { get; set; }
+    /// <summary>The row's background in the card: tinted when it is shown in the widget.</summary>
+    public Brush RowBrush => Selected ? Ui.Selected : System.Windows.Media.Brushes.Transparent;
 }
 
 public sealed class UsageSnapshot

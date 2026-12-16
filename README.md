@@ -4,15 +4,15 @@ Claude Code usage in the Windows taskbar.
 
 <p align="center">
   <img src="docs/gauge.png" width="150" alt="The Cbubble gauge in the taskbar: 5h at 42%"><br>
-  <em>A small round gauge sits next to the tray and shows one Claude usage limit.</em>
+  <em>A small widget sits next to the tray — here the round gauge, showing one Claude usage limit.</em>
 </p>
 
-- **Gauge** (next to the tray): one limit as a round dial — a single percentage in the middle, the ring filling and changing colour (green → amber → red) as it climbs. Choose which limit it shows (5-hour, weekly all-models, or a model's weekly limit) from the card; the choice is remembered.
-- **Card** (click the gauge): the gauge selector, every limit with its reset time, today's token totals on this PC, the open Claude Code sessions, and the agents of the selected session (main agent and subagents, running or not).
+- **Taskbar widget** (next to the tray): a round gauge showing one limit's percentage, or a two-row strip showing two limits as small bars. The gauge keeps a single percentage in the middle and a ring that fills and changes colour (green → amber → red); the percentage turns green while a session is working. Switch style from the gear in the card.
+- **Card** (click the widget): choose the style (gear, top-right) and pick which limit(s) the widget shows by clicking them in the list — plus every limit with its reset time, today's token totals on this PC, the open Claude Code sessions, and the agents of the selected session (main agent and subagents, running or not).
 - **Feed** (click an agent): that agent's latest prompts, replies, tool calls and results, updated live.
 
 <p align="center">
-  <img src="docs/card.png" width="340" alt="The Cbubble card: gauge selector, usage limits, today's tokens, sessions and agents">
+  <img src="docs/card.png" width="340" alt="The Cbubble card: usage limits, today's tokens, sessions and agents">
   &nbsp;&nbsp;
   <img src="docs/feed.png" width="340" alt="An agent's feed: its latest prompts, replies, tool calls and results">
 </p>
@@ -20,7 +20,7 @@ Claude Code usage in the Windows taskbar.
   <em>Left: the card. Right: one agent's live feed. (Screenshots use fictitious data.)</em>
 </p>
 
-The gauge shows while you're using Claude — a Claude Desktop window is open (minimising it keeps the gauge), or a Claude Code session is running in a terminal. Close Claude, or send it to the tray, and the gauge leaves the taskbar; nothing is read or sent until it is back. Cbubble itself keeps running in the background (a tray icon) and waits. The percentage turns green while a session is working.
+The widget shows while you're using Claude — a Claude Desktop window is open (minimising it keeps the widget), or a Claude Code session is running in a terminal. Close Claude, or send it to the tray, and the widget leaves the taskbar; nothing is read or sent until it is back. Cbubble itself keeps running in the background (a tray icon) and waits. The percentage turns green while a session is working.
 
 ## Download
 
@@ -55,7 +55,7 @@ Everything is read-only.
 
 ## Layout
 
-- `BarWindow` — the taskbar gauge (topmost, never takes focus, repositioned next to `TrayNotifyWnd`)
+- `BarWindow` — the taskbar widget, gauge or two-row strip (topmost, never takes focus, repositioned next to `TrayNotifyWnd`)
 - `DetailsWindow` — the card
 - `FeedWindow` — an agent's feed
 - `Services/UsageService.cs` — usage limits
