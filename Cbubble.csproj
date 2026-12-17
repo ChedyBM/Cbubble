@@ -10,7 +10,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>Cbubble</AssemblyName>
     <RootNamespace>Cbubble</RootNamespace>
-    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <Version>0.3.0</Version>
     <!-- WPF drives DPI through app.manifest (PerMonitorV2); WinForms' DPI-API warning doesn't apply. -->
     <NoWarn>WFAC010</NoWarn>
@@ -26,7 +26,7 @@
 
   <!-- The same icon embedded, so the tray NotifyIcon loads it crisply at the current DPI. -->
   <ItemGroup>
-    <EmbeddedResource Include="icon.ico" LogicalName="Cbubble.icon.ico" />
+    <EmbeddedResource Include="Assets\icon.ico" LogicalName="Cbubble.icon.ico" />
   </ItemGroup>
 
   <ItemGroup>
