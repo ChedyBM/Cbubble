@@ -15,6 +15,8 @@ public partial class FeedWindow : Window
     public FeedWindow()
     {
         InitializeComponent();
+        EmptyNote.Text = L.T("no_activity");
+        L.Changed += () => Dispatcher.Invoke(() => EmptyNote.Text = L.T("no_activity"));
         _timer.Tick += (_, _) => _ = RefreshAsync();
         IsVisibleChanged += (_, _) =>
         {

@@ -86,6 +86,18 @@ internal static class Native
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
 
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    /// <summary>The process id that owns the foreground window (0 when there is none).</summary>
+    public static int ForegroundProcessId()
+    {
+        var hwnd = GetForegroundWindow();
+        if (hwnd == IntPtr.Zero) return 0;
+        GetWindowThreadProcessId(hwnd, out var pid);
+        return (int)pid;
+    }
+
     /// <summary>
     /// Does one of the given processes own a real top-level window — titled, and not hidden?
     /// That tells "the Claude Desktop window exists" (open on screen OR merely minimized, which

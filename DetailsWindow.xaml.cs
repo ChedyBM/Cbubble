@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Cbubble.Services;
 using Microsoft.Win32;
@@ -19,6 +21,7 @@ public partial class DetailsWindow : Window
     private string _signature = "";
     private int _tick;
     private bool _busy;
+    private DateTime _menuClosedAt;
 
     public DetailsWindow()
     {
@@ -26,6 +29,8 @@ public partial class DetailsWindow : Window
         App.UsageChanged += ShowUsage;
         App.UpdateFound += () => Dispatcher.Invoke(ShowUpdate);
         App.UpdateStateChanged += () => Dispatcher.Invoke(ShowUpdate);
+        L.Changed += () => Dispatcher.Invoke(ApplyLang);
+        StylePopup.Closed += (_, _) => _menuClosedAt = DateTime.Now;
         _timer.Tick += (_, _) => _ = RefreshAsync();
         SizeChanged += (_, _) => Anchor();
         Deactivated += (_, _) => Dispatcher.BeginInvoke(DismissIfInactive, DispatcherPriority.Background);
@@ -39,9 +44,10 @@ public partial class DetailsWindow : Window
     public async void Open(Window anchor, bool withFeed = false)
     {
         _anchor = anchor;
+        App.ApplyPopupTheme(); // re-resolve auto/follow in case the taskbar theme changed
+        ApplyLang();
         ShowUsage(App.Snapshot);
         ShowUpdate();
-        Autostart.Content = AutostartOn() ? "✓ Starts with Windows" : "Start with Windows";
         Show();
         Activate();
         Anchor();
@@ -58,6 +64,7 @@ public partial class DetailsWindow : Window
 
     public void Dismiss()
     {
+        StylePopup.IsOpen = false;
         _feed?.Hide();
         Hide();
         HiddenAt = DateTime.Now;
@@ -66,6 +73,9 @@ public partial class DetailsWindow : Window
     private void DismissIfInactive()
     {
         if (IsActive || _feed is { IsActive: true }) return;
+        // Keep the card up only while one of our own windows has focus (the settings menu or its
+        // open dropdown); a click on another app closes the card and the menu together.
+        if (Native.ForegroundProcessId() == Environment.ProcessId) return;
         Dismiss();
     }
 
@@ -91,18 +101,144 @@ public partial class DetailsWindow : Window
         Limits.ItemsSource = null;
         Limits.ItemsSource = snap.Limits;
 
-        var updated = snap.FetchedAt is { } at ? $"updated {at:HH:mm}" : "waiting for data";
-        if (snap.FetchedAt is not null && snap.Source.Length > 0) updated += $" · {snap.Source}";
-        Sub.Text = snap.Plan.Length > 0 ? $"{snap.Plan} plan · {updated}" : $"Usage · {updated}";
-        UsageNote.Text = snap.Error ?? (snap.Limits.Count == 0 ? "Loading usage…" : "");
+        var updated = snap.FetchedAt is { } at ? $"{L.T("updated")} {at:HH:mm}" : L.T("waiting");
+        if (snap.FetchedAt is not null && snap.Source.Length > 0) updated += $" · {L.Source(snap.Source)}";
+        Sub.Text = snap.Plan.Length > 0 ? $"{snap.Plan} {L.T("plan")} · {updated}" : $"{L.T("usage")} · {updated}";
+        UsageNote.Text = snap.Error ?? (snap.Limits.Count == 0 ? L.T("loading") : "");
         UsageNote.Visibility = UsageNote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>The gear opens a small menu to choose the widget style (icons only).</summary>
+    /// <summary>Set every fixed label from the current language (on open and on language change).</summary>
+    private void ApplyLang()
+    {
+        StyleButton.ToolTip = L.T("settings");
+        CloseBtn.ToolTip = L.T("close");
+        TodayLbl.Text = L.T("today");
+        RepliesLbl.Text = L.T("replies");
+        InputLbl.Text = L.T("input");
+        OutputLbl.Text = L.T("output");
+        CachedLbl.Text = L.T("cached");
+        SessionsLbl.Text = L.T("sessions");
+        AgentsLbl.Text = L.T("agents");
+        NoSessions.Text = L.T("no_session");
+        NoAgents.Text = L.T("no_agents");
+        RefreshBtn.Content = L.T("refresh");
+        QuitBtn.Content = L.T("quit");
+        Autostart.Content = AutostartOn() ? L.T("startwin_on") : L.T("startwin");
+        if (StylePopup.IsOpen) BuildMenu();
+        _signature = "";               // re-render sessions/agents in the new language
+        if (IsVisible) _ = RefreshAsync();
+        ShowUpdate();
+        ShowUsage(App.Snapshot);
+    }
+
+    /// <summary>The gear toggles the settings menu. A click on the gear while it is open closes it
+    /// first (outside-click), so treat a just-closed menu as "toggle off" and don't reopen.</summary>
     private void OnStyleMenu(object sender, RoutedEventArgs e)
     {
-        HighlightStyle();
+        if (StylePopup.IsOpen || DateTime.Now - _menuClosedAt < TimeSpan.FromMilliseconds(250))
+        {
+            StylePopup.IsOpen = false;
+            return;
+        }
+        BuildMenu();
         StylePopup.IsOpen = true;
+    }
+
+    /// <summary>Fill the settings menu: the style icons, and dropdowns for themes and language.</summary>
+    private void BuildMenu()
+    {
+        StyleLbl.Text = L.T("m_style");
+        WThemeLbl.Text = L.T("m_wtheme");
+        PThemeLbl.Text = L.T("m_ptheme");
+        LangLbl.Text = L.T("m_lang");
+        HighlightStyle();
+
+        WidgetThemeSel.Content = MakeToggle(App.WidgetTheme == "dark", d => App.SetWidgetTheme(d ? "dark" : "light"));
+        PopupThemeSel.Content = MakeToggle(App.PopupTheme == "dark", d => App.SetPopupTheme(d ? "dark" : "light"));
+
+        LangSel.Content = MakeDropdown(L.Lang == "fr" ? "Français" : "English", new[]
+        {
+            ("Français", "fr"), ("English", "en"),
+        }, L.Lang, App.SetLang);
+    }
+
+    /// <summary>A day/night selector: sun = light, moon = dark, the active side highlighted.</summary>
+    private FrameworkElement MakeToggle(bool dark, Action<bool> set)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
+        row.Children.Add(ThemeSeg("", !dark, () => set(false))); // sun → light
+        row.Children.Add(ThemeSeg("", dark, () => set(true)));   // moon → dark
+        return new Border
+        {
+            Background = Ui.Chip,
+            CornerRadius = new CornerRadius(13),
+            Padding = new Thickness(2),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Child = row,
+        };
+    }
+
+    private static readonly FontFamily IconFont = new("Segoe Fluent Icons, Segoe MDL2 Assets");
+
+    private Button ThemeSeg(string glyph, bool active, Action onClick)
+    {
+        var btn = new Button
+        {
+            Style = (Style)FindResource("Flat"),
+            Background = active ? Ui.Selected : Brushes.Transparent,
+            Padding = new Thickness(12, 4, 12, 4),
+            Content = new TextBlock { Text = glyph, FontFamily = IconFont, FontSize = 13 },
+        };
+        btn.Click += (_, _) => { onClick(); BuildMenu(); };
+        return btn;
+    }
+
+    /// <summary>A small dropdown (button + popup list) for the settings menu.</summary>
+    private FrameworkElement MakeDropdown(string current, (string label, string value)[] options, string active, Action<string> apply)
+    {
+        var host = new Grid();
+        var btn = new Button
+        {
+            Style = (Style)FindResource("Flat"),
+            Background = Ui.Chip,
+            Padding = new Thickness(11, 4, 9, 4),
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+        };
+        var head = new StackPanel { Orientation = Orientation.Horizontal };
+        head.Children.Add(new TextBlock { Text = current, FontSize = 11.5 });
+        head.Children.Add(new TextBlock { Text = "⌄", FontSize = 12, Margin = new Thickness(7, -3, 0, 0), Opacity = 0.6 });
+        btn.Content = head;
+
+        var list = new StackPanel();
+        var pop = new Popup { PlacementTarget = btn, Placement = PlacementMode.Bottom, StaysOpen = false, AllowsTransparency = true, VerticalOffset = 3, MinWidth = 132 };
+        foreach (var (label, value) in options)
+        {
+            var v = value;
+            var item = new Button
+            {
+                Style = (Style)FindResource("Flat"),
+                Background = v == active ? Ui.Selected : Brushes.Transparent,
+                Padding = new Thickness(12, 7, 12, 7),
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Content = new TextBlock { Text = label, FontSize = 12 },
+            };
+            item.Click += (_, _) => { pop.IsOpen = false; apply(v); BuildMenu(); };
+            list.Children.Add(item);
+        }
+        pop.Child = new Border
+        {
+            Background = (Brush)FindResource("Card"),
+            BorderBrush = (Brush)FindResource("Edge"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(3),
+            Child = list,
+        };
+        btn.Click += (_, _) => pop.IsOpen = !pop.IsOpen;
+        host.Children.Add(btn);
+        host.Children.Add(pop);
+        return host;
     }
 
     // Picking a style applies it but leaves the menu open, so styles can be compared quickly.
@@ -130,11 +266,9 @@ public partial class DetailsWindow : Window
         if (App.UpdateAvailable is { } info)
         {
             UpdateBanner.Visibility = Visibility.Visible;
-            UpdateTitle.Text = App.Updating ? "Mise à jour en cours…" : $"Version {info.Version} disponible";
-            UpdateSub.Text = App.Updating
-                ? "Téléchargement puis installation — l'app va redémarrer."
-                : $"Vous avez la {UpdateService.Current}. Cliquez pour installer.";
-            UpdateButton.Content = App.Updating ? "…" : "Installer";
+            UpdateTitle.Text = App.Updating ? L.T("upd_working") : L.T("upd_avail", info.Version);
+            UpdateSub.Text = App.Updating ? L.T("upd_progress") : L.T("upd_have", UpdateService.Current);
+            UpdateButton.Content = App.Updating ? "…" : L.T("upd_install");
             UpdateButton.IsEnabled = !App.Updating;
         }
         else
@@ -173,7 +307,7 @@ public partial class DetailsWindow : Window
                 NoSessions.Visibility = sessions.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
                 NoAgents.Visibility = agents.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
                 var running = agents.Count(a => a.Running);
-                AgentCount.Text = agents.Count == 0 ? "" : $"{agents.Count} · {running} running";
+                AgentCount.Text = agents.Count == 0 ? "" : $"{agents.Count} · {running} {L.T("running")}";
             }
 
             if (stats is not null)
@@ -239,7 +373,7 @@ public partial class DetailsWindow : Window
         catch
         {
         }
-        Autostart.Content = AutostartOn() ? "✓ Starts with Windows" : "Start with Windows";
+        Autostart.Content = AutostartOn() ? L.T("startwin_on") : L.T("startwin");
     }
 
     private static bool AutostartOn()

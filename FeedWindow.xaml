@@ -4,10 +4,10 @@
         Title="Cbubble feed" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize"
         Width="456" Height="580"
-        FontFamily="{StaticResource Face}" FontSize="13" Foreground="{StaticResource Text}"
+        FontFamily="{StaticResource Face}" FontSize="13" Foreground="{DynamicResource Text}"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
-    <Border Margin="18" Background="{StaticResource Card}" CornerRadius="28" Padding="18"
-            BorderBrush="{StaticResource Edge}" BorderThickness="1">
+    <Border Margin="18" Background="{DynamicResource Card}" CornerRadius="28" Padding="18"
+            BorderBrush="{DynamicResource Edge}" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.55" Color="Black"/>
         </Border.Effect>
@@ -19,7 +19,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <Grid Width="44" Height="44">
-                    <Ellipse Fill="{StaticResource Panel}"/>
+                    <Ellipse Fill="{DynamicResource Panel}"/>
                     <Ellipse x:Name="Dot" Width="12" Height="12"/>
                 </Grid>
                 <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
@@ -34,21 +34,21 @@
                 </Button>
             </Grid>
 
-            <Border Background="{StaticResource Panel}" CornerRadius="20" Padding="6,8">
+            <Border Background="{DynamicResource Panel}" CornerRadius="20" Padding="6,8">
                 <Grid>
                     <TextBlock x:Name="EmptyNote" Text="No activity recorded yet." Margin="12,8"
-                               Foreground="{StaticResource Text3}" Visibility="Collapsed"/>
+                               Foreground="{DynamicResource Text3}" Visibility="Collapsed"/>
                     <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
                         <ItemsControl x:Name="Items">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="10,6,10,8">
-                                        <Border Height="1" Background="{StaticResource Edge}" Margin="0,2,0,10"
+                                        <Border Height="2" Background="{StaticResource Accent}" Margin="-10,6,-10,14"
                                                 Visibility="{Binding DividerVis}"/>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="{Binding Kind}" Foreground="{Binding KindBrush}"
                                                        FontSize="11.5" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding TimeText}" Foreground="{StaticResource Text3}"
+                                            <TextBlock Text="{Binding TimeText}" Foreground="{DynamicResource Text3}"
                                                        FontSize="11" Margin="8,0,0,0" VerticalAlignment="Bottom"/>
                                         </StackPanel>
                                         <TextBlock Text="{Binding Text}" FontFamily="{Binding Face}" TextWrapping="Wrap"

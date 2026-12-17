@@ -12,6 +12,7 @@ public partial class App : Application
     private DispatcherTimer? _updateTimer;
     private BarWindow? _bar;
     private System.Windows.Forms.NotifyIcon? _tray;
+    private System.Windows.Forms.ToolStripItem? _trayOpen, _trayUpdate, _trayQuit;
     private bool _checking;
     private HashSet<string> _busy = new();
     private static readonly TimeSpan MinBetweenCalls = TimeSpan.FromMinutes(1);
@@ -39,6 +40,11 @@ public partial class App : Application
     /// <summary>Which two limits the two-row strip shows (their keys), in order.</summary>
     public static List<string> StripKeys { get; private set; } = new() { "five_hour", "seven_day" };
 
+    /// <summary>Widget look: "light" marks, "dark" marks, "auto" (follow the taskbar), "contrast" (pill).</summary>
+    public static string WidgetTheme { get; private set; } = "light";
+    /// <summary>Card look: "dark", "light", or "follow" (match the widget).</summary>
+    public static string PopupTheme { get; private set; } = "dark";
+
     private static void LoadSettings()
     {
         try
@@ -51,8 +57,81 @@ public partial class App : Application
                 var keys = st.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
                 if (keys.Count > 0) StripKeys = keys.Take(2).ToList();
             }
+            if (k?.GetValue("WTheme") is string w && (w is "light" or "dark")) WidgetTheme = w;
+            if (k?.GetValue("PTheme") is string p && (p is "dark" or "light")) PopupTheme = p;
+            if (k?.GetValue("Lang") is string lg && (lg is "en" or "fr")) L.Lang = lg;
         }
         catch { }
+    }
+
+    /// <summary>Change the UI language ("en"/"fr"), remember it, and re-render everything live.</summary>
+    public static void SetLang(string lang)
+    {
+        if (lang == L.Lang) return;
+        L.Set(lang);
+        SaveSetting("Lang", lang);
+        UsageChanged?.Invoke(Snapshot);
+    }
+
+    /// <summary>Change the widget's theme, remember it, re-theme the card (follow) and redraw.</summary>
+    public static void SetWidgetTheme(string theme)
+    {
+        if (theme == WidgetTheme || theme is not ("light" or "dark")) return;
+        WidgetTheme = theme;
+        SaveSetting("WTheme", theme);
+        ApplyPopupTheme();
+        UsageChanged?.Invoke(Snapshot);
+    }
+
+    /// <summary>Change the card's theme, remember it, and re-theme the card live.</summary>
+    public static void SetPopupTheme(string theme)
+    {
+        if (theme == PopupTheme || theme is not ("dark" or "light")) return;
+        PopupTheme = theme;
+        SaveSetting("PTheme", theme);
+        ApplyPopupTheme();
+    }
+
+    /// <summary>Is the Windows taskbar on the light theme right now?</summary>
+    public static bool TaskbarLight()
+    {
+        try
+        {
+            using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            return k?.GetValue("SystemUsesLightTheme") is int v && v == 1;
+        }
+        catch { return false; }
+    }
+
+    /// <summary>Should the widget draw dark marks (for a light taskbar)?</summary>
+    public static bool WidgetMarksDark() => WidgetTheme == "dark";
+
+    public static bool WidgetContrast() => false;
+
+    /// <summary>Should the card use the light theme?</summary>
+    public static bool PopupLight() => PopupTheme == "light";
+
+    /// <summary>Repaint the card's shared brushes for the resolved light/dark theme (live).</summary>
+    public static void ApplyPopupTheme()
+    {
+        var light = PopupLight();
+        var r = Current.Resources;
+        // The resources are DynamicResource-bound; replacing the entry re-themes every user, even
+        // though WPF froze the original brushes.
+        void Set(string key, string hex) =>
+            r[key] = new System.Windows.Media.SolidColorBrush(
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
+        Set("Card",  light ? "#FBF7F0" : "#1B1B1D");
+        Set("Panel", light ? "#EFE8DC" : "#272729");
+        Set("Edge",  light ? "#22000000" : "#18FFFFFF");
+        Set("Text",  light ? "#201C17" : "#F6EEE3");
+        Set("Text2", light ? "#6F695F" : "#9C978F");
+        Set("Text3", light ? "#9A948B" : "#6F6A63");
+        Set("Track", light ? "#D8D1C4" : "#3A3A3D");
+        Set("Hover", light ? "#14000000" : "#12FFFFFF");
+        Set("Thumb", light ? "#44000000" : "#40FFFFFF");
+        Ui.SetChip(light);
     }
 
     private static void SaveSetting(string name, string value)
@@ -138,6 +217,7 @@ public partial class App : Application
 
         Offline = e.Args.Contains("--offline");
         LoadSettings();
+        ApplyPopupTheme();
         _bar = new BarWindow();
         SetupTray();
 
@@ -185,7 +265,7 @@ public partial class App : Application
         try
         {
             _tray?.ShowBalloonTip(6000, "Cbubble",
-                $"Version {info.Version} disponible — cliquez pour l'installer.",
+                L.T("upd_balloon", info.Version),
                 System.Windows.Forms.ToolTipIcon.Info);
         }
         catch { }
@@ -210,7 +290,7 @@ public partial class App : Application
         try
         {
             _tray?.ShowBalloonTip(6000, "Cbubble",
-                "Échec du téléchargement de la mise à jour. Réessayez plus tard.",
+                L.T("upd_fail"),
                 System.Windows.Forms.ToolTipIcon.Warning);
         }
         catch { }
@@ -303,14 +383,15 @@ public partial class App : Application
         catch { }
 
         var menu = new System.Windows.Forms.ContextMenuStrip();
-        menu.Items.Add("Ouvrir Cbubble", null, (_, _) => _bar?.OpenDetails(false));
-        menu.Items.Add("Rechercher les mises à jour", null, (_, _) =>
+        _trayOpen = menu.Items.Add(L.T("tray_open"), null, (_, _) => _bar?.OpenDetails(false));
+        _trayUpdate = menu.Items.Add(L.T("tray_update"), null, (_, _) =>
         {
             if (UpdateAvailable is not null) InstallUpdate();
             else _ = CheckUpdatesAsync();
         });
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
-        menu.Items.Add("Quitter", null, (_, _) => Shutdown());
+        _trayQuit = menu.Items.Add(L.T("quit"), null, (_, _) => Shutdown());
+        L.Changed += () => Dispatcher.Invoke(RelabelTray);
 
         _tray = new System.Windows.Forms.NotifyIcon
         {
@@ -321,6 +402,13 @@ public partial class App : Application
         };
         _tray.DoubleClick += (_, _) => _bar?.OpenDetails(false);
         _tray.BalloonTipClicked += (_, _) => InstallUpdate();
+    }
+
+    private void RelabelTray()
+    {
+        if (_trayOpen is not null) _trayOpen.Text = L.T("tray_open");
+        if (_trayUpdate is not null) _trayUpdate.Text = L.T("tray_update");
+        if (_trayQuit is not null) _trayQuit.Text = L.T("quit");
     }
 
     protected override void OnExit(ExitEventArgs e)

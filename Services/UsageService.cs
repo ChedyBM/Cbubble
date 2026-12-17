@@ -21,6 +21,20 @@ public sealed record UsageLimit
 
     public string PercentText => $"{Math.Round(Percent)}%";
 
+    /// <summary>The per-model weekly limit's model name, when the usage service gives one.</summary>
+    public string Model { get; init; } = "";
+
+    /// <summary>The label in the current language (the service sends English).</summary>
+    public string DisplayLabel => Key switch
+    {
+        "five_hour" => L.T("lim_5h"),
+        "seven_day" => L.T("lim_7d"),
+        "seven_day_opus" => L.T("lim_week", "Opus"),
+        "seven_day_sonnet" => L.T("lim_week", "Sonnet"),
+        _ when Model.Length > 0 => L.T("lim_week", Model),
+        _ => Label,
+    };
+
     /// <summary>"2h", "4d", "35m": the bar's compact countdown.</summary>
     public string ResetShort
     {
@@ -28,7 +42,7 @@ public sealed record UsageLimit
         {
             if (ResetsAt is not { } at) return "";
             var left = at - DateTimeOffset.Now;
-            if (left <= TimeSpan.Zero) return "now";
+            if (left <= TimeSpan.Zero) return L.T("t_now");
             if (left.TotalDays >= 1) return $"{(int)Math.Round(left.TotalDays)}d";
             if (left.TotalHours >= 1) return $"{(int)Math.Round(left.TotalHours)}h";
             return $"{Math.Max(1, (int)left.TotalMinutes)}m";
@@ -39,15 +53,15 @@ public sealed record UsageLimit
     {
         get
         {
-            if (ResetsAt is not { } at) return "No reset scheduled";
+            if (ResetsAt is not { } at) return L.T("no_reset");
             var left = at - DateTimeOffset.Now;
-            if (left <= TimeSpan.Zero) return "Resetting now";
+            if (left <= TimeSpan.Zero) return L.T("reset_now");
             var span = left.TotalDays >= 1 ? $"{(int)left.TotalDays}d {left.Hours}h"
                 : left.TotalHours >= 1 ? $"{(int)left.TotalHours}h {left.Minutes}m"
                 : $"{Math.Max(1, left.Minutes)}m";
-            var text = $"Resets in {span} · {at.LocalDateTime:ddd HH:mm}";
+            var text = L.T("resets_in", span, at.LocalDateTime.ToString("ddd HH:mm", L.Culture));
             // Said only when this figure is older than the others (the per-model one can lag).
-            return DateTime.Now - At > TimeSpan.FromMinutes(3) ? $"{text} · as of {At:HH:mm}" : text;
+            return DateTime.Now - At > TimeSpan.FromMinutes(3) ? $"{text} · {L.T("as_of", At.ToString("HH:mm"))}" : text;
         }
     }
 
@@ -302,7 +316,7 @@ public sealed class UsageService
                 var (s, label) = Name(key);
                 if (model.Length > 0 && kind.StartsWith("weekly")) (s, label) = ("7d", $"This week · {model}");
                 DateTimeOffset? reset = DateTimeOffset.TryParse(entry.Str("resets_at"), out var at) ? at : null;
-                limits.Add(new UsageLimit { Key = key, Short = s, Label = label, Percent = percent, ResetsAt = reset, At = now, Source = "usage service" });
+                limits.Add(new UsageLimit { Key = key, Short = s, Label = label, Model = model, Percent = percent, ResetsAt = reset, At = now, Source = "usage service" });
             }
         }
 
@@ -476,7 +490,10 @@ internal static class Ui
     public static readonly Brush Grey = Make("#6F6A63");
     public static readonly Brush Soft = Make("#9C978F");
     public static readonly Brush Selected = Make("#33E07B53");
-    public static readonly Brush Chip = Make("#272729");
+    // Mutable (not frozen) so the card's light theme can repaint session chips.
+    public static readonly SolidColorBrush Chip = new((Color)ColorConverter.ConvertFromString("#272729"));
+    public static void SetChip(bool light) =>
+        Chip.Color = (Color)ColorConverter.ConvertFromString(light ? "#E7E0D2" : "#272729");
 
     public static Brush Level(double percent) => percent >= 90 ? Red : percent >= 75 ? Amber : Coral;
 

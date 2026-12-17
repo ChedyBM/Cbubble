@@ -8,7 +8,7 @@ Claude Code usage in the Windows taskbar.
 </p>
 
 - **Taskbar widget** (next to the tray): a round gauge showing one limit's percentage, or a two-row strip showing two limits as small bars. The gauge keeps a single percentage in the middle and a ring that fills and changes colour (green → amber → red); the percentage turns green while a session is working. Switch style from the gear in the card.
-- **Card** (click the widget): choose the style (gear, top-right) and pick which limit(s) the widget shows by clicking them in the list — plus every limit with its reset time, today's token totals on this PC, the open Claude Code sessions, and the agents of the selected session (main agent and subagents, running or not).
+- **Card** (click the widget): from the gear (top-right) choose the style, a light or dark theme for the widget and the card, and the language (English or French); pick which limit(s) the widget shows by clicking them in the list — plus every limit with its reset time, today's token totals on this PC, the open Claude Code sessions, and the agents of the selected session (main agent and subagents, running or not).
 - **Feed** (click an agent): that agent's latest prompts, replies, tool calls and results, updated live.
 
 <p align="center">
@@ -20,7 +20,7 @@ Claude Code usage in the Windows taskbar.
   <em>Left: the card. Right: one agent's live feed. (Screenshots use fictitious data.)</em>
 </p>
 
-The widget shows while you're using Claude — a Claude Desktop window is open (minimising it keeps the widget), or a Claude Code session is running in a terminal. Close Claude, or send it to the tray, and the widget leaves the taskbar; nothing is read or sent until it is back. Cbubble itself keeps running in the background (a tray icon) and waits. The percentage turns green while a session is working.
+The widget shows while you're using Claude — a Claude Desktop window is open (minimising it keeps the widget), or a Claude Code session is running in a terminal. Close Claude, or send it to the tray, and the widget leaves the taskbar; nothing is read or sent until it is back. Cbubble itself keeps running in the background (a tray icon) and waits. The percentage turns green while a session is working. A dark theme makes the widget readable on a light taskbar.
 
 ## Download
 

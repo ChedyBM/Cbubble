@@ -4,10 +4,10 @@
         Title="Cbubble" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize"
         Width="432" SizeToContent="Height" MaxHeight="820"
-        FontFamily="{StaticResource Face}" FontSize="13" Foreground="{StaticResource Text}"
+        FontFamily="{StaticResource Face}" FontSize="13" Foreground="{DynamicResource Text}"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
-    <Border Margin="18" Background="{StaticResource Card}" CornerRadius="28" Padding="18"
-            BorderBrush="{StaticResource Edge}" BorderThickness="1">
+    <Border Margin="18" Background="{DynamicResource Card}" CornerRadius="28" Padding="18"
+            BorderBrush="{DynamicResource Edge}" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.55" Color="Black"/>
         </Border.Effect>
@@ -30,37 +30,75 @@
                                TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button x:Name="StyleButton" Style="{StaticResource Flat}" Padding="9,6" Click="OnStyleMenu"
-                            ToolTip="Style du widget">
+                    <Button x:Name="StyleButton" Style="{StaticResource Flat}" Padding="9,6" Click="OnStyleMenu">
                         <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13"/>
                     </Button>
-                    <Button Style="{StaticResource Flat}" Padding="10,6" Click="OnClose" ToolTip="Close">
+                    <Button x:Name="CloseBtn" Style="{StaticResource Flat}" Padding="10,6" Click="OnClose">
                         <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"/>
                     </Button>
                     <Popup x:Name="StylePopup" PlacementTarget="{Binding ElementName=StyleButton}" Placement="Bottom"
-                           StaysOpen="False" AllowsTransparency="True" HorizontalOffset="-178" VerticalOffset="6">
-                        <Border Background="{StaticResource Card}" CornerRadius="14" Padding="14,10"
-                                BorderBrush="{StaticResource Edge}" BorderThickness="1">
+                           StaysOpen="False" AllowsTransparency="True" HorizontalOffset="-172" VerticalOffset="6">
+                        <Border Background="{DynamicResource Card}" CornerRadius="14" Padding="14,12"
+                                BorderBrush="{DynamicResource Edge}" BorderThickness="1">
                             <Border.Effect>
                                 <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.55" Color="Black"/>
                             </Border.Effect>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="Style du widget" VerticalAlignment="Center" FontSize="13"
-                                           Foreground="{StaticResource Text}" Margin="2,0,14,0"/>
-                                <Button x:Name="StyleGauge" Style="{StaticResource Flat}" Padding="11" Click="PickGauge" ToolTip="Jauge">
-                                    <Grid Width="22" Height="20">
-                                        <Path Data="M 3,17 A 8,8 0 1 1 19,17" Stroke="{StaticResource Text}"
-                                              StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                                        <Line X1="11" Y1="16.5" X2="14.5" Y2="9.5" Stroke="{StaticResource Text}"
-                                              StrokeThickness="1.8" StrokeStartLineCap="Round"/>
-                                    </Grid>
-                                </Button>
-                                <Button x:Name="StyleStrip" Style="{StaticResource Flat}" Padding="11" Margin="6,0,0,0" Click="PickStrip" ToolTip="2 lignes">
-                                    <StackPanel Width="22" VerticalAlignment="Center">
-                                        <Border Height="4" CornerRadius="2" Background="{StaticResource Text}" Width="20" Margin="0,0,0,4.5"/>
-                                        <Border Height="4" CornerRadius="2" Background="{StaticResource Text}" Width="13" HorizontalAlignment="Left"/>
+                            <StackPanel MinWidth="196">
+                                <!-- Widget style -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="104"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="StyleLbl" VerticalAlignment="Center" FontSize="12.5"
+                                               Foreground="{DynamicResource Text}"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button x:Name="StyleGauge" Style="{StaticResource Flat}" Padding="10" Click="PickGauge">
+                                            <Grid Width="22" Height="20">
+                                                <Path Data="M 3,17 A 8,8 0 1 1 19,17" Stroke="{DynamicResource Text}"
+                                                      StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                <Line X1="11" Y1="16.5" X2="14.5" Y2="9.5" Stroke="{DynamicResource Text}"
+                                                      StrokeThickness="1.8" StrokeStartLineCap="Round"/>
+                                            </Grid>
+                                        </Button>
+                                        <Button x:Name="StyleStrip" Style="{StaticResource Flat}" Padding="10" Margin="6,0,0,0" Click="PickStrip">
+                                            <StackPanel Width="22" VerticalAlignment="Center">
+                                                <Border Height="4" CornerRadius="2" Background="{DynamicResource Text}" Width="20" Margin="0,0,0,4.5"/>
+                                                <Border Height="4" CornerRadius="2" Background="{DynamicResource Text}" Width="13" HorizontalAlignment="Left"/>
+                                            </StackPanel>
+                                        </Button>
                                     </StackPanel>
-                                </Button>
+                                </Grid>
+                                <!-- Widget theme -->
+                                <Grid Margin="0,9,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="104"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="WThemeLbl" VerticalAlignment="Center" FontSize="12.5"
+                                               Foreground="{DynamicResource Text}"/>
+                                    <ContentControl x:Name="WidgetThemeSel" Grid.Column="1" HorizontalAlignment="Left"/>
+                                </Grid>
+                                <!-- Menu theme -->
+                                <Grid Margin="0,9,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="104"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="PThemeLbl" VerticalAlignment="Center" FontSize="12.5"
+                                               Foreground="{DynamicResource Text}"/>
+                                    <ContentControl x:Name="PopupThemeSel" Grid.Column="1" HorizontalAlignment="Left"/>
+                                </Grid>
+                                <!-- Language -->
+                                <Grid Margin="0,9,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="104"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="LangLbl" VerticalAlignment="Center" FontSize="12.5"
+                                               Foreground="{DynamicResource Text}"/>
+                                    <ContentControl x:Name="LangSel" Grid.Column="1" HorizontalAlignment="Left"/>
+                                </Grid>
                             </StackPanel>
                         </Border>
                     </Popup>
@@ -70,12 +108,12 @@
             <!-- Footer -->
             <Grid DockPanel.Dock="Bottom" Margin="0,12,0,0">
                 <StackPanel Orientation="Horizontal">
-                    <Button Style="{StaticResource Flat}" Background="{StaticResource Panel}" Padding="14,7"
+                    <Button x:Name="RefreshBtn" Style="{StaticResource Flat}" Background="{DynamicResource Panel}" Padding="14,7"
                             Click="OnRefresh" Content="Refresh"/>
-                    <Button x:Name="Autostart" Style="{StaticResource Flat}" Background="{StaticResource Panel}"
+                    <Button x:Name="Autostart" Style="{StaticResource Flat}" Background="{DynamicResource Panel}"
                             Padding="14,7" Margin="8,0,0,0" Click="OnAutostart" Content="Start with Windows"/>
                 </StackPanel>
-                <Button Style="{StaticResource Flat}" Background="{StaticResource Panel}" Padding="14,7"
+                <Button x:Name="QuitBtn" Style="{StaticResource Flat}" Background="{DynamicResource Panel}" Padding="14,7"
                         HorizontalAlignment="Right" Click="OnQuit" Content="Quit"/>
             </Grid>
 
@@ -100,26 +138,25 @@
                     </Border>
 
                     <!-- Usage limits -->
-                    <Border Background="{StaticResource Panel}" CornerRadius="20" Padding="8,8">
+                    <Border Background="{DynamicResource Panel}" CornerRadius="20" Padding="8,8">
                         <StackPanel>
-                            <TextBlock x:Name="UsageNote" Foreground="{StaticResource Text2}" TextWrapping="Wrap"
+                            <TextBlock x:Name="UsageNote" Foreground="{DynamicResource Text2}" TextWrapping="Wrap"
                                        Margin="8,4,8,8" Visibility="Collapsed"/>
                             <!-- Click a limit to show it in the taskbar widget (one for the gauge, two for the strip). -->
                             <ItemsControl x:Name="Limits">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Border Background="{Binding RowBrush}" CornerRadius="14" Padding="10,9" Margin="0,0,0,2"
-                                                Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="OnLimitClick"
-                                                ToolTip="Afficher dans le widget">
+                                                Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="OnLimitClick">
                                             <StackPanel>
                                                 <Grid>
-                                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding DisplayLabel}" FontWeight="SemiBold"/>
                                                     <TextBlock Text="{Binding PercentText}" HorizontalAlignment="Right"
                                                                FontWeight="SemiBold" FontFamily="{StaticResource Display}"/>
                                                 </Grid>
                                                 <ProgressBar Style="{StaticResource Meter}" Value="{Binding Percent, Mode=OneWay}"
                                                              Foreground="{Binding Brush}" Margin="0,7,0,6"/>
-                                                <TextBlock Text="{Binding ResetLong}" Foreground="{StaticResource Text2}" FontSize="12"/>
+                                                <TextBlock Text="{Binding ResetLong}" Foreground="{DynamicResource Text2}" FontSize="12"/>
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>
@@ -129,38 +166,38 @@
                     </Border>
 
                     <!-- Today's tokens on this PC -->
-                    <TextBlock Style="{StaticResource Section}" Text="Today on this PC"/>
+                    <TextBlock x:Name="TodayLbl" Style="{StaticResource Section}" Text="Today on this PC"/>
                     <UniformGrid Rows="1" Columns="4" Margin="-4,0">
-                        <Border Background="{StaticResource Panel}" CornerRadius="16" Padding="10,9" Margin="4,0">
+                        <Border Background="{DynamicResource Panel}" CornerRadius="16" Padding="10,9" Margin="4,0">
                             <StackPanel>
                                 <TextBlock x:Name="StatMsgs" Text="–" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource Display}"/>
-                                <TextBlock Text="Replies" Foreground="{StaticResource Text2}" FontSize="11.5"/>
+                                <TextBlock x:Name="RepliesLbl" Text="Replies" Foreground="{DynamicResource Text2}" FontSize="11.5"/>
                             </StackPanel>
                         </Border>
-                        <Border Background="{StaticResource Panel}" CornerRadius="16" Padding="10,9" Margin="4,0">
+                        <Border Background="{DynamicResource Panel}" CornerRadius="16" Padding="10,9" Margin="4,0">
                             <StackPanel>
                                 <TextBlock x:Name="StatIn" Text="–" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource Display}"/>
-                                <TextBlock Text="Input" Foreground="{StaticResource Text2}" FontSize="11.5"/>
+                                <TextBlock x:Name="InputLbl" Text="Input" Foreground="{DynamicResource Text2}" FontSize="11.5"/>
                             </StackPanel>
                         </Border>
-                        <Border Background="{StaticResource Panel}" CornerRadius="16" Padding="10,9" Margin="4,0">
+                        <Border Background="{DynamicResource Panel}" CornerRadius="16" Padding="10,9" Margin="4,0">
                             <StackPanel>
                                 <TextBlock x:Name="StatOut" Text="–" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource Display}"/>
-                                <TextBlock Text="Output" Foreground="{StaticResource Text2}" FontSize="11.5"/>
+                                <TextBlock x:Name="OutputLbl" Text="Output" Foreground="{DynamicResource Text2}" FontSize="11.5"/>
                             </StackPanel>
                         </Border>
-                        <Border Background="{StaticResource Panel}" CornerRadius="16" Padding="10,9" Margin="4,0">
+                        <Border Background="{DynamicResource Panel}" CornerRadius="16" Padding="10,9" Margin="4,0">
                             <StackPanel>
                                 <TextBlock x:Name="StatCache" Text="–" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource Display}"/>
-                                <TextBlock Text="Cached" Foreground="{StaticResource Text2}" FontSize="11.5"/>
+                                <TextBlock x:Name="CachedLbl" Text="Cached" Foreground="{DynamicResource Text2}" FontSize="11.5"/>
                             </StackPanel>
                         </Border>
                     </UniformGrid>
 
                     <!-- Sessions -->
-                    <TextBlock Style="{StaticResource Section}" Text="Sessions"/>
+                    <TextBlock x:Name="SessionsLbl" Style="{StaticResource Section}" Text="Sessions"/>
                     <TextBlock x:Name="NoSessions" Text="No Claude Code session is open." Margin="6,0,0,0"
-                               Foreground="{StaticResource Text3}" Visibility="Collapsed"/>
+                               Foreground="{DynamicResource Text3}" Visibility="Collapsed"/>
                     <ItemsControl x:Name="SessionChips">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -183,14 +220,14 @@
 
                     <!-- Agents of the selected session -->
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource Section}" Text="Agents" Margin="6,10,0,8"/>
+                        <TextBlock x:Name="AgentsLbl" Style="{StaticResource Section}" Text="Agents" Margin="6,10,0,8"/>
                         <TextBlock x:Name="AgentCount" Style="{StaticResource Section}" Margin="6,10,0,8"
-                                   Foreground="{StaticResource Text3}"/>
+                                   Foreground="{DynamicResource Text3}"/>
                     </StackPanel>
-                    <Border Background="{StaticResource Panel}" CornerRadius="20" Padding="4">
+                    <Border Background="{DynamicResource Panel}" CornerRadius="20" Padding="4">
                         <Grid>
                             <TextBlock x:Name="NoAgents" Text="Nothing to show for this session yet." Margin="12,10"
-                                       Foreground="{StaticResource Text3}" Visibility="Collapsed"/>
+                                       Foreground="{DynamicResource Text3}" Visibility="Collapsed"/>
                             <ScrollViewer MaxHeight="250" VerticalScrollBarVisibility="Auto">
                                 <ItemsControl x:Name="Agents">
                                     <ItemsControl.ItemTemplate>
@@ -205,13 +242,13 @@
                                                     <Ellipse Width="9" Height="9" Fill="{Binding Dot}" VerticalAlignment="Center"/>
                                                     <StackPanel Grid.Column="1" Margin="11,0,8,0">
                                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                                        <TextBlock Text="{Binding Description}" Foreground="{StaticResource Text2}"
+                                                        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Text2}"
                                                                    FontSize="12" TextTrimming="CharacterEllipsis"/>
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding State}" Foreground="{Binding StateBrush}"
                                                                    FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                                                        <TextBlock Text="{Binding Meta}" Foreground="{StaticResource Text3}"
+                                                        <TextBlock Text="{Binding Meta}" Foreground="{DynamicResource Text3}"
                                                                    FontSize="11" HorizontalAlignment="Right"/>
                                                     </StackPanel>
                                                 </Grid>

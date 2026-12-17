@@ -210,10 +210,10 @@ public sealed class SessionService
         {
             Id = "main",
             IsMain = true,
-            Title = "Main agent",
+            Title = L.T("main_agent"),
             Description = session.Name,
             Running = session.Busy,
-            State = session.Busy ? "Working" : "Idle",
+            State = session.Busy ? L.T("st_working") : L.T("st_idle"),
             LastActivity = File.Exists(transcript) ? File.GetLastWriteTime(transcript) : session.UpdatedAt,
             Path = transcript,
         });
@@ -251,7 +251,7 @@ public sealed class SessionService
                 Description = desc,
                 Model = model.Replace("claude-", ""),
                 Running = running,
-                State = running ? "Running" : finished ? "Done" : "Stopped",
+                State = running ? L.T("st_running") : finished ? L.T("st_done") : L.T("st_stopped"),
                 LastActivity = last,
                 Path = file,
             });

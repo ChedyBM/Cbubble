@@ -13,13 +13,16 @@
         <SolidColorBrush x:Key="Text3" Color="#6F6A63"/>
         <SolidColorBrush x:Key="Accent" Color="#E07B53"/>
         <SolidColorBrush x:Key="Track" Color="#3A3A3D"/>
+        <!-- Hover overlay and scrollbar thumb: themed (light/dark) at runtime. -->
+        <SolidColorBrush x:Key="Hover" Color="#12FFFFFF"/>
+        <SolidColorBrush x:Key="Thumb" Color="#40FFFFFF"/>
         <FontFamily x:Key="Face">Segoe UI Variable Text, Segoe UI</FontFamily>
         <FontFamily x:Key="Display">Segoe UI Variable Display, Segoe UI</FontFamily>
         <FontFamily x:Key="Mono">Cascadia Mono, Consolas</FontFamily>
 
         <Style x:Key="Flat" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Padding" Value="12,8"/>
@@ -31,7 +34,7 @@
                     <ControlTemplate TargetType="Button">
                         <Grid>
                             <Border Background="{TemplateBinding Background}" CornerRadius="14"/>
-                            <Border x:Name="hover" Background="#12FFFFFF" CornerRadius="14" Opacity="0"/>
+                            <Border x:Name="hover" Background="{DynamicResource Hover}" CornerRadius="14" Opacity="0"/>
                             <ContentPresenter Margin="{TemplateBinding Padding}"
                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="Center"/>
@@ -57,7 +60,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ProgressBar">
                         <Grid>
-                            <Border x:Name="PART_Track" Background="{StaticResource Track}" CornerRadius="3"/>
+                            <Border x:Name="PART_Track" Background="{DynamicResource Track}" CornerRadius="3"/>
                             <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}"
                                     CornerRadius="3" HorizontalAlignment="Left"/>
                         </Grid>
@@ -79,7 +82,7 @@
                                 <Thumb>
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Border Background="#40FFFFFF" CornerRadius="3" Margin="2,2"/>
+                                            <Border Background="{DynamicResource Thumb}" CornerRadius="3" Margin="2,2"/>
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>
@@ -91,7 +94,7 @@
         </Style>
 
         <Style x:Key="Section" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Text2}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
             <Setter Property="FontFamily" Value="{StaticResource Face}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>

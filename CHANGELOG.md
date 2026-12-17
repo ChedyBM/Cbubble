@@ -2,6 +2,21 @@
 
 All notable changes to Cbubble are documented here.
 
+## [0.3.0] - 2026-12-17
+
+### Added
+- Light and dark themes for the taskbar widget and for the card, chosen with a day/night
+  selector in the settings menu (the gear, top-right of the card). Dark widget marks make
+  the widget readable on a light taskbar.
+- A language selector (English / French) in the settings menu: the whole interface switches
+  live and the choice is remembered.
+
+### Changed
+- The agent-feed separator before each prompt is now a full-width accent line.
+
+### Fixed
+- The settings menu now closes when you click outside it, like the card.
+
 ## [0.2.2] - 2026-12-16
 
 ### Added

@@ -5,7 +5,7 @@
   <!-- The version comes from build.ps1 (-d Version=...), read from Cbubble.csproj so it stays in
        step with the app. The fallback keeps a bare `wix build` working too. -->
   <?ifndef Version ?>
-  <?define Version = "0.2.2" ?>
+  <?define Version = "0.3.0" ?>
   <?endif ?>
 
   <!-- Per-user MSI: installs without administrator rights. Observing the Claude process and
