@@ -73,6 +73,10 @@ public partial class BarWindow : Window
             Ground.Visibility = Visibility.Visible;
             RenderGauge(snap);
         }
+        // Re-fit the window to the visible style: with both styles overlapping in the grid,
+        // SizeToContent otherwise keeps the wider (strip) size and the gauge drifts right.
+        SizeToContent = SizeToContent.Manual;
+        SizeToContent = SizeToContent.WidthAndHeight;
     }
 
     /// <summary>Resolve the widget's theme brushes: light or dark marks, and the contrast pill.</summary>
