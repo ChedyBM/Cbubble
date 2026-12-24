@@ -54,7 +54,7 @@ public partial class BarWindow : Window
         SizeChanged += (_, _) => Place();
         // The taskbar is topmost too and comes forward when it is used: keep re-asserting our
         // place, which also follows a tray that grows or a taskbar that moves.
-        _place.Tick += (_, _) => Place();
+        _place.Tick += (_, _) => Reposition();
         _place.Start();
     }
 
@@ -173,6 +173,19 @@ public partial class BarWindow : Window
         var fig = new PathFigure { StartPoint = P(startDeg), IsClosed = false };
         fig.Segments.Add(new ArcSegment(P(startDeg + sweepDeg), new Size(R, R), 0, sweepDeg > 180, SweepDirection.Clockwise, true));
         return new PathGeometry(new[] { fig });
+    }
+
+    /// <summary>Keep our place, but step aside while a fullscreen app (a game, a fullscreen video)
+    /// is up — a topmost widget otherwise sits over it.</summary>
+    private void Reposition()
+    {
+        if (Native.ForegroundFullscreen())
+        {
+            if (IsVisible) { _details?.Dismiss(); Hide(); }
+            return;
+        }
+        if (App.ClaudeOpen && !IsVisible) Show();
+        if (IsVisible) Place();
     }
 
     /// <summary>Just left of the tray, centred in the taskbar's height (physical pixels).</summary>

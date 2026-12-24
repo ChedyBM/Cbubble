@@ -2,6 +2,13 @@
 
 All notable changes to Cbubble are documented here.
 
+## [0.3.1] - 2026-12-24
+
+### Fixed
+- Hide the widget while a fullscreen app is in front (a game, or a video in fullscreen),
+  instead of sitting on top of it.
+- The gauge no longer drifts to the right of the tray (the window kept the two-row strip's width).
+
 ## [0.3.0] - 2026-12-17
 
 ### Added

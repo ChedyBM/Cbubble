@@ -98,6 +98,38 @@ internal static class Native
         return (int)pid;
     }
 
+    [DllImport("user32.dll")] private static extern IntPtr GetShellWindow();
+    [DllImport("user32.dll")] private static extern IntPtr GetDesktopWindow();
+    [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+    [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO mi);
+    private const uint MONITOR_DEFAULTTONEAREST = 2;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MONITORINFO
+    {
+        public int cbSize;
+        public RECT Monitor;
+        public RECT Work;
+        public uint Flags;
+    }
+
+    /// <summary>
+    /// Is a foreground window covering its whole monitor (a fullscreen app — a game, or a video
+    /// in fullscreen)? A maximized window leaves the taskbar's strip, so it doesn't count; only a
+    /// window that spans the entire monitor does. Used to get the widget out of the way.
+    /// </summary>
+    public static bool ForegroundFullscreen()
+    {
+        var hwnd = GetForegroundWindow();
+        if (hwnd == IntPtr.Zero || hwnd == GetShellWindow() || hwnd == GetDesktopWindow()) return false;
+        if (!GetWindowRect(hwnd, out var r)) return false;
+        var monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+        var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+        if (!GetMonitorInfo(monitor, ref mi)) return false;
+        return r.Left <= mi.Monitor.Left && r.Top <= mi.Monitor.Top
+            && r.Right >= mi.Monitor.Right && r.Bottom >= mi.Monitor.Bottom;
+    }
+
     /// <summary>
     /// Does one of the given processes own a real top-level window — titled, and not hidden?
     /// That tells "the Claude Desktop window exists" (open on screen OR merely minimized, which
